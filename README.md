@@ -60,4 +60,4 @@ python build_site.py      # rebuilds the three dashboards
 
 ## About me
 
-Finance Manager with about 10 years in FP&A and supply chain finance at multinationals (Kenvue, Johnson & Johnson, Nestlé, Samsung SDS). I lead finance for inventory across 13 LatAm countries and co-founded GrouBee, a financial BPO and consulting firm in Brazil. I work in English, Spanish and Portuguese.
+**Finance & Operations Leader** (FP&A, supply chain finance, BI). I lead inventory finance for 13 Latin American countries at Kenvue, with a team that works across countries and reports to senior leadership. I also co-founded and run GrouBee, a financial BPO and analytics firm with about 100 clients and a team of 15+. Over about 10 years at multinationals (Kenvue, Johnson & Johnson, Nestlé, Samsung SDS), I have built the operating models, controls and analytics behind executive decisions. I work in English, Spanish and Portuguese.
