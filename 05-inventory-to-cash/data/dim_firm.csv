@@ -1,0 +1,7 @@
+id,name,model,desc,state,revenue,gm,primary,items,inventory,ar,ap,dio,dso,dso_contract,dpo,terms,ccc,cash,buffer,daily_out,daily_rev,daily_cogs,top5,overdue,over60,released,buffer_after,ccc_after
+HHG,Harbor Home Goods,Retail,"Home goods retailer, 3 stores + online",Florida,9400000.0,0.46,Inventory,1250,2067958,103014,333764,148.7,4,3,24,45,128.7,459956,19,24208,25753,13907,0.0,0,0,480400,38.8,94.2
+POT,Peak Outfitters,E-commerce,Online outdoor gear brand,Colorado,6100000.0,0.42,Inventory,820,1127052,100274,193863,116.3,6,5,20,30,102.3,345611,22,15710,16712,9693,0.0,0,0,202900,34.9,81.3
+LSC,Lakeside Supply Co.,Wholesale distribution,Food-service supplies distributor,Texas,18500000.0,0.24,Receivables,640,2855348,2635616,1078575,74.1,52,30,28,45,98.1,1143452,24,47644,50685,38521,0.641,636240,190872,1082800,46.7,73.6
+CPP,Cedar Precision Parts,Manufacturing,Machined components for OEMs,Ohio,14200000.0,0.31,Receivables,310,2351274,2645479,885847,87.6,68,45,33,60,122.6,950816,26,36570,38904,26844,0.547,861027,258308,1092000,55.9,87.9
+BPK,Brightline Packaging,Manufacturing,Custom corrugated packaging,Georgia,11000000.0,0.27,Receivables,240,1861485,1838356,660000,84.6,61,30,30,45,115.6,594904,21,28329,30137,22000,0.651,629723,188917,765700,48.0,86.5
+NFS,Northfield Facility Services,B2B services,Commercial cleaning and maintenance,California,5300000.0,0.35,Receivables,0,0,1074521,169890,0.0,74,30,18,30,56.0,204740,15,13649,14521,9438,0.483,262553,78766,331300,39.3,31.1

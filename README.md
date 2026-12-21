@@ -2,13 +2,14 @@
 
 Three finance dashboards for a 13-country LatAm consumer health business. They show how I turn finance and supply chain data into decisions for senior leadership.
 
-**Live dashboards:** https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/
+**Live dashboards:** https://guilhermepastore.github.io/finance-analytics-portfolio/
 
 | # | Project | What it answers | Live |
 |---|---------|-----------------|------|
-| 01 | [Inventory Control Tower](01-inventory-control-tower/) | Where is cash stuck in inventory, how much is SLOB, and what do we do about it? | [Open](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/01-inventory-control-tower/) |
-| 02 | [P&L Variance Analysis](02-pnl-variance/) | Why is EBIT different from budget: volume, mix, price, FX, cost or opex? | [Open](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/02-pnl-variance/) |
-| 03 | [Working Capital & CCC](03-working-capital/) | How long is our cash cycle, and how much cash does each day free up? | [Open](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/03-working-capital/) |
+| 01 | [Inventory Control Tower](01-inventory-control-tower/) | Where is cash stuck in inventory, how much is SLOB, and what do we do about it? | [Open](https://guilhermepastore.github.io/finance-analytics-portfolio/01-inventory-control-tower/) |
+| 02 | [P&L Variance Analysis](02-pnl-variance/) | Why is EBIT different from budget: volume, mix, price, FX, cost or opex? | [Open](https://guilhermepastore.github.io/finance-analytics-portfolio/02-pnl-variance/) |
+| 03 | [Working Capital & CCC](03-working-capital/) | How long is our cash cycle, and how much cash does each day free up? | [Open](https://guilhermepastore.github.io/finance-analytics-portfolio/03-working-capital/) |
+| 05 | [**Inventory-to-Cash**: framework + lab](05-inventory-to-cash/) | A five-stage method to find and release cash trapped in working capital, specified in a public paper and applied to six fictional US businesses | [Lab](https://guilhermepastore.github.io/finance-analytics-portfolio/05-inventory-to-cash/) · [Paper](https://guilhermepastore.github.io/finance-analytics-portfolio/05-inventory-to-cash/framework.html) |
 | 04 | **GrouBee Pulse** (live product) | A financial intelligence SaaS for SMEs that I designed at GrouBee: management P&L, cash, delinquency, unit ranking, health score and an AI assistant | [Live demo](https://groubee.app.br/demo) |
 
 > **About 04:** GrouBee Pulse is a production product, not a portfolio exercise. The public demo uses sample data, the interface is in Portuguese, and a session lasts 30 minutes with no sign-up. Its source code is not part of this repository.
@@ -32,6 +33,7 @@ The data is built **bottom-up** (SKU sales → COGS and revenue → inventory �
 │   └── README.md                   Business case, KPI definitions, insights
 ├── 02-pnl-variance/                (same structure)
 ├── 03-working-capital/             (same structure)
+├── 05-inventory-to-cash/           Framework paper (HTML + PDF), lab and synthetic US panel
 ├── generator/
 │   ├── generate_data.py            Seeded synthetic data model (pandas / NumPy)
 │   ├── build_site.py               Builds the dashboards from templates + data
@@ -45,7 +47,8 @@ The data is built **bottom-up** (SKU sales → COGS and revenue → inventory �
 pip install pandas numpy
 cd generator
 python generate_data.py   # writes all CSVs + dashboard data (seed = 2026)
-python build_site.py      # rebuilds the three dashboards
+python generate_lab.py    # synthetic US panel for the Inventory-to-Cash lab
+python build_site.py      # rebuilds the dashboards
 ```
 
 ## Stack

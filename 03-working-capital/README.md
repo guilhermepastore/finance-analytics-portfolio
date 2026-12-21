@@ -1,6 +1,6 @@
 # 03 · Working Capital & Cash Conversion Cycle
 
-**[Open the live dashboard](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/03-working-capital/)**
+**[Open the live dashboard](https://guilhermepastore.github.io/finance-analytics-portfolio/03-working-capital/)**
 
 ![Working Capital](../assets/wc.png)
 

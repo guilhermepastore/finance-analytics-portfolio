@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory-to-Cash Lab · US small and mid-sized businesses | Guilherme Pastore</title>
+<meta name="claude:search" content="Interactive lab that applies a five-stage cash-cycle method (validate, measure, diagnose, release, sustain) to six fictional US small businesses. Pick a firm to see its data checks, cash conversion cycle, idle inventory by persistence threshold, a ranked 90-day cash plan and monthly tracking. Clean white finance dashboard; also called a working capital or cash release simulator.">
+<meta name="description" content="The Inventory-to-Cash Framework applied to a synthetic panel of six US small and mid-sized businesses: validate, measure, diagnose, release, sustain. By Guilherme Pastore.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>/*__CSS__*/
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.flow>div{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:10px 12px;position:relative}
+.flow>div:last-child{background:var(--text-primary);color:var(--surface-1)}
+.flow>div:last-child .fs{color:var(--surface-1);opacity:.8}
+.flow b{display:block;font-size:12px;letter-spacing:.02em}
+.flow .fv{font-size:18px;font-weight:650;margin:2px 0}
+.flow .fs{font-size:11.5px;color:var(--text-secondary)}
+@media (max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;margin-right:6px;vertical-align:middle}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--grid);font-size:13px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;text-align:center;align-self:start}
+.tag.fail{background:#fde8e8;color:#a32020}.tag.adjust{background:#fff4d6;color:#7a5400}.tag.ok{background:#e3f4e6;color:#0b5d1e}
+@media (prefers-color-scheme:dark){.tag.fail{background:#4a1d1d;color:#ffb3b3}.tag.adjust{background:#4a3a10;color:#ffe08a}.tag.ok{background:#173d22;color:#9be3a8}}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.mini div{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-size:20px}.mini span{font-size:12px;color:var(--text-secondary)}
+table.dt tr.sel td{background:rgba(37,125,224,.08)}
+table.dt tbody tr.click{cursor:pointer}
+.tctl{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0 8px}
+.tctl input{flex:1}
+.callout{border-left:3px solid var(--accent);padding:8px 12px;background:var(--surface-1);border-radius:0 8px 8px 0;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Inventory-to-Cash Lab <span class="badge">US SMB panel · 6 fictional firms</span></h1>
+      <div class="sub">The Inventory-to-Cash Framework applied end to end on QuickBooks-style data: validate, measure, diagnose, release, sustain. <a href="framework.html">Read the framework →</a></div>
+    </div>
+    <div class="by">Guilherme Pastore · Finance &amp; Analytics<br><a href="../">← Portfolio home</a></div>
+  </header>
+
+  <div class="kpis" id="panelKpis"></div>
+
+  <div class="card span-12" style="margin-bottom:16px">
+    <div class="ch"><h2>Panel: six businesses, one method</h2></div>
+    <p class="cs">Triage sets the leg examined first: retail and e-commerce start with inventory, manufacturing, distribution and B2B services with receivables. Click a row to open that firm.</p>
+    <div class="scroll"><table class="dt" id="tPanel"></table></div>
+  </div>
+
+  <div class="filters">
+    <label>Business<select id="fFirm"></select></label>
+    <div class="note" id="firmDesc"></div>
+  </div>
+
+  <div class="flow" id="flow"></div>
+
+  <div class="grid">
+    <div class="card span-5">
+      <div class="ch"><h2><span class="stage">0</span>Validate</h2></div>
+      <p class="cs">No field is trusted because of its name. Every input is tested against an independent source before any measurement.</p>
+      <ul class="vlist" id="vlist"></ul>
+    </div>
+    <div class="card span-7" id="cMeasure">
+      <div class="ch"><h2><span class="stage">1</span>Measure</h2><button class="tbtn">Show table</button></div>
+      <p class="cs" id="sMeasure"></p>
+      <div class="cbox"><canvas id="chMeasure"></canvas></div><div class="tview"></div>
+    </div>
+
+    <div class="card span-6" id="cCurve">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · persistence of the opening cohort</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Share of opening inventory value still on hand (lowest level reached so far), by month-end</p>
+      <div class="cbox"><canvas id="chCurve"></canvas></div><div class="tview"></div>
+      <div class="callout" id="noInv" style="display:none">No inventory: triage skips the inventory leg for this business.</div>
+    </div>
+    <div class="card span-6" id="cSens">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · threshold sensitivity</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">An item is non-moving when its lowest month-end balance never fell below T × its opening balance. Idle capital = lowest quantity × unit cost.</p>
+      <div class="tctl"><span>T</span><input type="range" id="sT" min="0" max="6" value="4" step="1"><b id="vT"></b></div>
+      <div class="cbox" style="height:250px"><canvas id="chSens"></canvas></div><div class="tview"></div>
+    </div>
+    <div class="card span-12">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · receivables and payables</h2></div>
+      <div class="mini" id="arap"></div>
+    </div>
+
+    <div class="card span-7">
+      <div class="ch"><h2><span class="stage">3</span>Release · 90-day plan</h2></div>
+      <p class="cs">Actions ranked by cash released per unit of effort (1 = low, 3 = high), each with an owner and a date</p>
+      <div class="scroll"><table class="dt" id="tPlan"></table></div>
+    </div>
+    <div class="card span-5" id="cSustain">
+      <div class="ch"><h2><span class="stage">4</span>Sustain</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Cash conversion cycle measured monthly in software, before, during and after the engagement</p>
+      <div class="cbox"><canvas id="chSustain"></canvas></div><div class="tview"></div>
+    </div>
+  </div>
+
+  <div class="insights"><h2>What the lab shows</h2><ul id="insights"></ul></div>
+  <footer class="foot">The six businesses and all figures are fictional and generated by a seeded Python model (generator/generate_lab.py). The method, thresholds and decision rules are those of the Inventory-to-Cash Framework v1.0. Built by Guilherme Pastore.</footer>
+</div>
+<script>/*__JS__*/</script>
+<script>
+{
+const D = /*__DATA__*/;
+const F = D.firms, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+fillSelect($("fFirm"), F.map(f => ({ value: f.id, label: f.name + " · " + f.model })), null, F[0].id);
+let cur = F[0];
+
+// panel
+const tot = F.reduce((a, f) => a + f.released, 0);
+const med = arr => { const s = arr.slice().sort((a, b) => a - b), m = s.length / 2; return s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2; };
+const cccCut = F.reduce((a, f) => a + (f.ccc - f.ccc_after), 0) / F.length;
+$("panelKpis").innerHTML = [
+  ["Cash released in 90 days", fmtM(tot), "across the six businesses"],
+  ["Cash conversion cycle", "−" + Math.round(cccCut) + " d", "average reduction per firm"],
+  ["Median cash buffer", Math.round(med(F.map(f => f.buffer))) + " → " + Math.round(med(F.map(f => f.buffer_after))) + " d", "days of outflows covered by cash"],
+  ["Method", "5 stages", "Validate · Measure · Diagnose · Release · Sustain"]
+].map(k => `<div class="kpi"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="dlt">${k[2]}</div></div>`).join("");
+
+function panelTable() {
+  $("tPanel").innerHTML = "<thead><tr><th>Business</th><th style='text-align:left'>Model</th><th style='text-align:left'>State</th><th>Revenue</th><th style='text-align:left'>Primary leg</th><th>CCC before</th><th>CCC after</th><th>Cash released</th><th>Buffer days</th></tr></thead><tbody>" +
+    F.map(f => `<tr class="click ${f.id === cur.id ? "sel" : ""}" data-id="${f.id}"><td><b>${esc(f.name)}</b></td><td style="text-align:left">${esc(f.model)}</td><td style="text-align:left">${esc(f.state)}</td><td>${fmtM(f.revenue)}</td><td style="text-align:left">${f.primary}</td><td>${Math.round(f.ccc)} d</td><td>${Math.round(f.ccc_after)} d</td><td>${fmtM(f.released)}</td><td>${f.buffer} → ${Math.round(f.buffer_after)}</td></tr>`).join("") +
+    `<tr class="sum"><td>Panel</td><td></td><td></td><td>${fmtM(F.reduce((a, f) => a + f.revenue, 0))}</td><td></td><td></td><td></td><td>${fmtM(tot)}</td><td></td></tr></tbody>`;
+  document.querySelectorAll("#tPanel tr.click").forEach(r => r.onclick = () => { $("fFirm").value = r.dataset.id; render(); });
+}
+
+function render() {
+  cur = F.find(f => f.id === $("fFirm").value);
+  const f = cur, T = D.T[+$("sT").value], s90 = f.sens.find(x => x.T === 0.9), sT = f.sens.find(x => x.T === T);
+  panelTable();
+  $("firmDesc").textContent = f.desc + " · " + f.state + " · revenue " + fmtM(f.revenue) + " · gross margin " + fmtPct(f.gm, 0) + " · triage → " + f.primary + " first";
+  const v = f.validate, nFix = v.filter(x => x[0] !== "ok").length;
+  $("flow").innerHTML = [
+    ["0 · Validate", nFix + " issue" + (nFix === 1 ? "" : "s") + " fixed", "before any number was computed"],
+    ["1 · Measure", Math.round(f.ccc) + " d cycle", "vs " + f.buffer + " d of cash buffer"],
+    ["2 · Diagnose", f.items ? fmtM(s90.idle) + " idle" : fmtM(f.over60) + " > 60 d", f.items ? "non-moving stock at T = 0.90" : "receivables past due"],
+    ["3 · Release", fmtM(f.released), f.actions.length + " actions in 90 days"],
+    ["4 · Sustain", Math.round(f.ccc_after) + " d cycle", "held after the engagement"]
+  ].map(x => `<div><b>${x[0]}</b><div class="fv">${x[1]}</div><div class="fs">${x[2]}</div></div>`).join("");
+
+  const lab = { fail: "Failure caught", adjust: "Adjusted", ok: "Passed" };
+  $("vlist").innerHTML = v.map(x => `<li><span class="tag ${x[0]}">${lab[x[0]]}</span><span>${esc(x[1])}</span></li>`).join("");
+
+  // Measure
+  $("sMeasure").textContent = "Days. CCC = DIO + DSO − DPO, set against the cash buffer (cash ÷ average daily outflows)";
+  const mv = [f.dio, f.dso, -f.dpo, f.ccc, f.buffer];
+  const mc = [css("--s1"), css("--s1"), css("--s3"), css("--total"), css("--s2")];
+  draw("chMeasure", { type: "bar", data: { labels: ["DIO", "DSO", "DPO (−)", "Cash cycle", "Cash buffer"], datasets: [{ data: mv, backgroundColor: mc, borderRadius: 4, borderSkipped: false, barPercentage: 0.6 }] },
+    options: baseOptions({ interaction: { mode: "nearest", intersect: true }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => Math.round(Math.abs(c.raw)) + " days" } } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => v + " d" } } } }),
+    plugins: [{ id: "lbl", afterDatasetsDraw(ch) { const { ctx } = ch, m = ch.getDatasetMeta(0); ctx.save(); ctx.font = "600 11px system-ui"; ctx.fillStyle = css("--text-primary"); ctx.textAlign = "center";
+      m.data.forEach((b, i) => ctx.fillText(Math.round(Math.abs(mv[i])) + " d", b.x, mv[i] >= 0 ? b.y - 6 : b.y + 14)); ctx.restore(); } }] });
+
+  // Diagnose: curve + sensitivity
+  const hasInv = f.items > 0;
+  $("noInv").style.display = hasInv ? "none" : "block";
+  $("cSens").style.display = hasInv ? "" : "none";
+  $("cCurve").className = "card " + (hasInv ? "span-6" : "span-12");
+  $("cCurve").querySelector(".cs").style.display = hasInv ? "" : "none";
+  $("cCurve").querySelector(".tbtn").style.display = hasInv ? "" : "none";
+  $("chCurve").parentElement.style.display = hasInv ? "" : "none";
+  if (hasInv) draw("chCurve", { type: "line", data: { labels: f.curve.map((_, i) => i === 0 ? "Opening" : "Month " + i), datasets: [{ label: "Opening cohort still on hand", data: f.curve, borderColor: css("--s1"), backgroundColor: css("--s1"), borderWidth: 2, pointRadius: 3, tension: 0.2 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtPct(c.raw) + " of opening value" } } },
+      scales: { x: { grid: { display: false } }, y: { min: 0, max: 1, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => fmtPct(v, 0) } } } }) });
+  else if (charts.chCurve) { charts.chCurve.destroy(); delete charts.chCurve; }
+
+  $("vT").textContent = "T = " + T.toFixed(2) + (hasInv ? " · " + sT.items.toLocaleString() + " items · " + fmtM(sT.idle) : "");
+  draw("chSens", { type: "bar", data: { labels: D.T.map(t => t.toFixed(2)), datasets: [{ label: "Idle capital", data: f.sens.map(x => x.idle),
+      backgroundColor: D.T.map(t => t === T ? css("--s2") : t <= 0.9 ? css("--s1") : css("--q0")), borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, barPercentage: 0.7 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Idle capital ${fmtM(c.raw)} · ${f.sens[c.dataIndex].items} items` } } },
+      scales: { x: { grid: { display: false }, title: { display: true, text: "Persistence threshold T" } }, y: { beginAtZero: true, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => fmtM(v) } } } }) });
+
+  // receivables & payables
+  const cards = [];
+  if (f.primary === "Receivables" || f.dso > 10) cards.push(
+    [f.dso + " d", "DSO actual vs " + f.dso_contract + " d on signed contracts"],
+    [fmtPct(f.overdue / f.ar, 0), "of receivables past due (" + fmtM(f.overdue) + ")"],
+    [fmtM(f.over60), "more than 60 days past due"],
+    [fmtPct(f.top5, 0), "of receivables owed by the top 5 customers"]);
+  cards.push([f.dpo + " d", "DPO paid vs " + f.terms + " d of supplier terms available"],
+    [Math.max(f.terms - f.dpo, 0) + " d", "of supplier credit surrendered by paying early"]);
+  $("arap").innerHTML = cards.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
+
+  // Release
+  $("tPlan").innerHTML = "<thead><tr><th>#</th><th style='text-align:left'>Leg</th><th style='text-align:left'>Action</th><th>Cash</th><th>Effort</th><th style='text-align:left'>Owner</th><th>Due</th></tr></thead><tbody>" +
+    f.actions.map(a => `<tr><td>${a.rank}</td><td style="text-align:left">${a.leg}</td><td style="text-align:left;white-space:normal">${esc(a.action)}</td><td>${fmtM(a.cash)}</td><td>${a.effort}</td><td style="text-align:left">${esc(a.owner)}</td><td>Day ${a.due_day}</td></tr>`).join("") +
+    `<tr class="sum"><td></td><td></td><td style="text-align:left">Total released</td><td>${fmtM(f.released)}</td><td></td><td></td><td></td></tr></tbody>`;
+
+  // Sustain
+  const ph = f.sustain.months.map((_, i) => i < 3 ? css("--q0") : i < 6 ? css("--s2") : css("--s1"));
+  draw("chSustain", { type: "bar", data: { labels: f.sustain.months.map(monthLabel), datasets: [{ label: "Cash conversion cycle", data: f.sustain.ccc, backgroundColor: ph, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, barPercentage: 0.75 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => Math.round(c.raw) + " days · " + (c.dataIndex < 3 ? "baseline" : c.dataIndex < 6 ? "engagement" : "sustain") } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => v + " d" } } } }) });
+
+  document.querySelectorAll(".card").forEach(c => c._renderTable && c._renderTable());
+
+  const st = Object.fromEntries(f.sens.map(x => [x.T, x.idle]));
+  const lowStep = st[0.7] ? (st[0.7] - st[0.9]) / st[0.9] : 0, hiStep = st[0.9] ? (st[0.9] - st[0.95]) / st[0.9] : 0;
+  $("insights").innerHTML = [
+    `<b>${esc(f.name)}</b> runs a ${Math.round(f.ccc)}-day cash cycle on ${f.buffer} days of cash buffer. Its cash cycle is ${Math.round(f.ccc - f.buffer)} days longer than the cash it holds can cover.`,
+    hasInv ? `Persistence finds <b>${fmtM(s90.idle)}</b> of inventory that never moved in six months. Moving T from 0.70 to 0.90 changes it by ${fmtPct(lowStep, 0)}; the single step from 0.90 to 0.95 changes it by ${fmtPct(hiStep, 0)}. That is why the method fixes T at 0.90, the last point where the result reads the inventory and not the parameter.` :
+      `With no inventory, triage sends the work straight to receivables: DSO of ${f.dso} days against ${f.dso_contract} days on signed contracts.`,
+    `The 90-day plan releases <b>${fmtM(f.released)}</b>, taking cash buffer from ${f.buffer} to ${Math.round(f.buffer_after)} days of outflows. Across the panel the method releases ${fmtM(tot)}.`,
+    `Validation changed the answer before any measurement: ${esc(v.find(x => x[0] !== "ok")?.[1] || "all inputs reconciled.")}`
+  ].map(x => `<li>${x}</li>`).join("");
+}
+tableToggle("cMeasure", () => ({ head: ["Measure", "Days"], rows: [["DIO", Math.round(cur.dio)], ["DSO", cur.dso], ["DPO", cur.dpo], ["Cash conversion cycle", Math.round(cur.ccc)], ["Cash buffer", cur.buffer]] }));
+tableToggle("cCurve", () => ({ head: ["Reading", "% of opening value on hand"], rows: cur.curve.map((v, i) => [i ? "Month " + i : "Opening", fmtPct(v)]) }));
+tableToggle("cSens", () => ({ head: ["T", "Items flagged", "Idle capital"], rows: cur.sens.map(x => [x.T.toFixed(2), x.items, fmtM(x.idle)]) }));
+tableToggle("cSustain", () => ({ head: ["Month", "CCC (days)", "Phase"], rows: cur.sustain.months.map((m, i) => [monthLabel(m), Math.round(cur.sustain.ccc[i]), i < 3 ? "Baseline" : i < 6 ? "Engagement" : "Sustain"]) }));
+$("fFirm").addEventListener("change", render);
+$("sT").addEventListener("input", render);
+onSchemeChange(render);
+render();
+}
+</script>
+</body>
+</html>

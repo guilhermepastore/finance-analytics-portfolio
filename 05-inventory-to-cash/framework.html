@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory-to-Cash Framework v1.0 | Guilherme Pastore</title>
+<meta name="claude:search" content="Long-form white paper describing a five-stage method for small and mid-sized businesses to find and release cash trapped in inventory, receivables and payables. Covers the problem with sourced US figures, the stages, a triage table, the persistence measure and its threshold test, a 90-day release plan and implementation from accounting-software reports. Clean single-column document; also called a working capital methodology or technical paper.">
+<meta name="description" content="Inventory-to-Cash Framework v1.0: a cash-cycle method that makes corporate-grade working-capital discipline executable by small and mid-sized businesses. By Guilherme Pastore, December 2026.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#191919;--ink2:#555b63;--line:#e3e6ea;--soft:#f4f6f9;--accent:#1b64be;--dark:#191919}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121314;--ink:#ececec;--ink2:#a3a9b1;--line:#2c2f33;--soft:#1b1d20;--accent:#6aabf1;--dark:#ececec}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:48px 24px 72px}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:36px;gap:12px;flex-wrap:wrap}
+.kicker{font-size:13px;font-weight:600;color:var(--accent)}
+h1{font-size:40px;line-height:1.08;margin:6px 0 12px;letter-spacing:-.02em}
+.sub{font-size:19px;color:var(--ink2);margin:0 0 18px}
+.meta{font-size:13.5px;color:var(--ink2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:18px;flex-wrap:wrap}
+h2{font-size:24px;margin:44px 0 10px;letter-spacing:-.01em}
+h3{font-size:17.5px;margin:26px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:18px}
+.abstract{background:var(--soft);border-radius:12px;padding:18px 22px;margin:26px 0}
+.abstract p:last-child{margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stats b{display:block;font-size:30px;letter-spacing:-.01em}
+.stats span{font-size:13.5px;color:var(--ink2)}
+.stats i{display:block;font-style:normal;font-size:12px;color:var(--ink2);margin-top:6px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:18px 0 8px}
+.flow>div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;background:var(--bg)}
+.flow>div b{display:block;font-size:12px;color:var(--accent)}
+.flow>div strong{display:block;font-size:15px;margin:2px 0 4px}
+.flow>div:last-child{background:var(--dark);color:var(--bg);border-color:var(--dark)}
+.flow>div:last-child b{color:var(--bg);opacity:.75}
+@media (max-width:640px){.flow{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 18px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--ink2);padding:7px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n,th.n{text-align:right}
+tr.hl td{background:var(--soft);font-weight:650}
+.scroll{overflow-x:auto}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;background:var(--soft);border-radius:8px;padding:12px 14px;margin:10px 0 16px;overflow-x:auto;white-space:pre}
+.rule{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:16px 0}
+.bars{margin:14px 0 6px}
+.bars .r{display:grid;grid-template-columns:52px 1fr 92px;gap:10px;align-items:center;font-size:13.5px;margin:5px 0;font-variant-numeric:tabular-nums}
+.bars .t{height:16px;border-radius:0 4px 4px 0;background:var(--accent)}
+.bars .r.off .t{background:#b9c3cf}
+.bars .r.on .t{background:#f47230}
+.bars .r span:last-child{text-align:right}
+.cap{font-size:13px;color:var(--ink2);margin-top:4px}
+.refs{font-size:14px;color:var(--ink2)}
+.refs li{margin:6px 0}
+.cite{font-size:13.5px;background:var(--soft);border-radius:8px;padding:12px 14px}
+footer{margin-top:48px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:14px}
+@media print{body{font-size:11pt}main{padding:0}.top a{display:none}h2{break-after:avoid}table,.flow,.stats,.formula{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span><a href="../">← Portfolio</a> · <a href="./">Open the interactive lab</a></span><span><a href="Inventory-to-Cash-Framework-v1.0.pdf">Download PDF</a></span></div>
+
+  <div class="kicker">Framework · Version 1.0 · December 2026</div>
+  <h1>Inventory-to-Cash</h1>
+  <p class="sub">A cash-cycle method that makes corporate-grade working-capital discipline executable by small and mid-sized businesses</p>
+  <div class="meta"><span><b>Guilherme Pastore</b></span><span>Finance Leader · FP&amp;A, Supply Chain Finance &amp; BI</span><span>Published 21 December 2026</span></div>
+
+  <div class="abstract">
+    <p><b>Summary.</b> Small and mid-sized businesses hold more of their cash in unsold goods and unpaid invoices than in the bank. The techniques that release it (coverage, days of inventory, persistence of stock, receivables terms, payables terms) are standard inside large corporations, where a finance team runs them every month. Smaller firms lack that team, not the knowledge.</p>
+    <p>This paper specifies a five-stage method, <b>Validate → Measure → Diagnose → Release → Sustain</b>, that a business without a finance department can run from the reports its accounting software already produces. Each stage yields a verifiable output. The fourth yields a figure in money, and the fifth keeps it from reversing. The method's one free parameter, the persistence threshold <i>T</i>, is set by an explicit sensitivity test rather than by judgement.</p>
+  </div>
+
+  <h2>1. The problem</h2>
+  <p class="lede">For a typical US small business, the cash cushion is thinner than the cash tied up in its own operations.</p>
+  <div class="stats">
+    <div><b>27 days</b><span>Cash buffer of the median US small business: days of outflows it could pay if inflows stopped</span><i>JPMorgan Chase Institute, 2016 · 597,000 firms</i></div>
+    <div><b>51%</b><span>Share of small employer firms citing uneven cash flow as a financial challenge. 56% cite paying operating expenses.</span><i>Federal Reserve Banks, Small Business Credit Survey, 2025 Report on Employer Firms</i></div>
+    <div><b>56%</b><span>Share of firms seeking financing that did so to meet operating expenses, the most common reason, ahead of expansion</span><i>Federal Reserve Banks, same report</i></div>
+    <div><b>1.36</b><span>US retail inventories-to-sales ratio: about 41 days of sales held as unsold goods</span><i>US Census Bureau via FRED (RETAILIRSA), October 2026</i></div>
+  </div>
+  <p>Taken together, the figures describe a business whose stock is worth more than the cash it has to live on, and whose credit is often financing a shortage that its own working capital created.</p>
+  <p><b>The gap is one of access, not knowledge.</b> Coverage analysis, obsolescence policy, ageing and term management are mature disciplines. They are practiced where there is an integrated system, a finance organization and people whose job is to run them each month. This framework packages that practice so that it can run without those three things.</p>
+
+  <h2>2. The framework</h2>
+  <p>Five stages, each with an output that someone other than the analyst can verify.</p>
+  <div class="flow">
+    <div><b>Stage 0</b><strong>Validate</strong>A written statement of what the data can and cannot support</div>
+    <div><b>Stage 1</b><strong>Measure</strong>The cash conversion cycle, set against the cash buffer</div>
+    <div><b>Stage 2</b><strong>Diagnose</strong>Where the cash is trapped, by leg and by item</div>
+    <div><b>Stage 3</b><strong>Release</strong>A 90-day plan with cash, owner and date per action</div>
+    <div><b>Stage 4</b><strong>Sustain</strong>Monthly measurement in software after the engagement</div>
+  </div>
+  <p class="cap">The last stage is shaded because it is the one that makes the result last.</p>
+
+  <h3>The method starts in inventory, but does not end there</h3>
+  <p>The name records where the method began: releasing capital held in goods. Its scope is the whole cash conversion cycle, because work that looked only at stock kept running into the other two legs. A business can bring its inventory into line and still be short of cash if it grants customers 90 days and pays suppliers in 30.</p>
+
+  <h3>Triage: not every business is examined the same way</h3>
+  <p>Before measuring anything, the business model sets the leg most likely to hold trapped cash, and therefore the order of the work.</p>
+  <div class="scroll"><table>
+    <tr><th>Business model</th><th>Primary leg</th><th>Examined first</th></tr>
+    <tr><td>Retail and e-commerce</td><td>Inventory</td><td>Coverage by line, persistence of the opening cohort, non-moving items, purchases-to-sales ratio</td></tr>
+    <tr><td>Manufacturing, distribution and B2B services</td><td>Receivables</td><td>Days sales outstanding, concentration by customer, ageing, contractual terms actually granted</td></tr>
+    <tr><td>All models</td><td>Payables</td><td>Terms used against terms available, and the gap between what the business grants and what it receives</td></tr>
+  </table></div>
+
+  <h2>3. Stage 0: Validate</h2>
+  <p>This stage was not in the original design. It was added because the method, applied in practice, produced two confident and wrong answers. Each failure became a standing rule.</p>
+  <div class="rule"><b>Rule 1. No field is trusted because of its name.</b> In one retail engagement, a column labelled as inventory age held something else: staff had repurposed it. The arithmetic downstream worked perfectly on the wrong input and returned a plausible number. Every field used in a calculation is now tested against an independent source (a physical count, a ledger balance, a supplier invoice) before it is used.</div>
+  <div class="rule"><b>Rule 2. Related-party balances are separated before any cycle is computed.</b> In a multi-entity retail group, most of the stores' payables were owed to a distribution centre inside the same group, and much of it was past due. Measured at store level, this looks like generous supplier terms. It is a transfer, not a release: on a consolidated basis nothing was freed. Related-party balances are excluded from DPO and reported separately.</div>
+  <p>The output of Stage 0 is a short written statement: which fields were tested, against what, what was adjusted and what the data cannot support. Measurement does not begin until it exists.</p>
+
+  <h2>4. Stage 1: Measure</h2>
+  <div class="formula">DIO = inventory ÷ COGS × days in period
+DSO = accounts receivable ÷ revenue × days in period
+DPO = payables, excl. related parties ÷ COGS × days
+Cash conversion cycle (CCC) = DIO + DSO − DPO
+Cash buffer days = cash balance ÷ average daily cash outflows</div>
+  <p>COGS is cost of goods sold. The baseline is the cash cycle set against the buffer. A business with a 120-day cycle and 20 days of buffer depends on credit or on delayed payments to stay open. The gap between the two numbers is the size of the problem, expressed in days.</p>
+
+  <h2>5. Stage 2: Diagnose</h2>
+  <h3>Persistence: separating slow stock from stock that does not move</h3>
+  <p>Days of inventory is an average. It cannot tell goods that move slowly from goods that do not move at all, and the two call for different decisions. Persistence makes that distinction. It follows the inventory held at the start of a period, the <i>opening cohort</i>, and measures how much of it remains at each month-end, valued at original cost.</p>
+  <div class="formula">For item i with opening quantity q₀ and month-end quantities q₁ … qₙ (n ≥ 3):
+  qmin(i)  = min(q₀, q₁, …, qₙ)
+  flag(i)  = qmin(i) ≥ T × q₀          (non-moving at threshold T)
+  idle(i)  = qmin(i) × unit cost(i)     (quantity never needed in the period)
+Idle capital = Σ idle(i) over flagged items</div>
+  <p>Three monthly readings is the minimum for a persistence series, which is why the release plan runs for 90 days. With fewer readings, the diagnosis reverts to opinion.</p>
+
+  <h3>Setting the threshold T</h3>
+  <p><i>T</i> is the only free parameter in the method, and a free parameter is where a framework is easiest to attack. Its value is therefore set by a sensitivity test, not asserted. The test holds everything constant except <i>T</i> and looks for the point where the result stops reading the inventory and starts reading the parameter.</p>
+  <p>The threshold was calibrated on seven consecutive monthly positions from a retail engagement, about 1,800 items. Moving <i>T</i> across the whole interval from 0.70 to 0.90 changed idle capital by about 22%. The single step from 0.90 to 0.95 changed it by about 19%. <b><i>T</i> is set at 0.90</b>, the last point of the stable range. Across the full range tested, between 27% and 50% of the opening inventory never moved in seven months: the figure depends on <i>T</i>, the finding does not. The client's figures are withheld; the test below reproduces it on the synthetic panel.</p>
+  <div class="bars" aria-label="Idle capital by threshold, Harbor Home Goods (synthetic)">
+    <div class="r"><span>0.70</span><div class="t" style="width:100%"></div><span>$650.8K</span></div>
+    <div class="r"><span>0.75</span><div class="t" style="width:99.1%"></div><span>$644.7K</span></div>
+    <div class="r"><span>0.80</span><div class="t" style="width:97.9%"></div><span>$637.3K</span></div>
+    <div class="r"><span>0.85</span><div class="t" style="width:97.7%"></div><span>$636.1K</span></div>
+    <div class="r on"><span>0.90</span><div class="t" style="width:96.5%"></div><span>$627.9K</span></div>
+    <div class="r off"><span>0.95</span><div class="t" style="width:77.2%"></div><span>$502.3K</span></div>
+    <div class="r off"><span>1.00</span><div class="t" style="width:67.4%"></div><span>$438.6K</span></div>
+  </div>
+  <p class="cap">Idle capital by threshold, Harbor Home Goods, a fictional Florida home-goods retailer from the lab (1,250 items). From 0.70 to 0.90 the figure moves 3.5%; from 0.90 to 0.95 it falls 20%.</p>
+
+  <h3>Receivables and payables</h3>
+  <p>For receivables, the diagnosis compares DSO with the terms actually signed in contracts (not those recorded in the software, which Stage 0 often finds to be wrong), measures the share past due by age band and the concentration in the five largest customers. For payables, it compares the days the business actually takes with the terms its suppliers offer. Paying early is a free loan to the supplier, and it is common in businesses without a finance function.</p>
+
+  <h2>6. Stage 3: Release</h2>
+  <p>The output is a 90-day plan of specific actions. Each action has an estimated cash figure, an effort score (1 low to 3 high), an owner and a due date. Actions are ranked by <b>cash released per unit of effort</b>, so that the first weeks produce cash that funds the rest. Typical actions:</p>
+  <div class="scroll"><table>
+    <tr><th>Leg</th><th>Action</th><th>Cash logic</th></tr>
+    <tr><td>Inventory</td><td>Stop replenishment on non-moving items</td><td>Purchases avoided</td></tr>
+    <tr><td>Inventory</td><td>Clearance channel or return-to-vendor for non-moving items</td><td>Recovery value, net of discount</td></tr>
+    <tr><td>Receivables</td><td>Collect invoices more than 60 days past due</td><td>Expected collection</td></tr>
+    <tr><td>Receivables</td><td>Bill and enforce the contractual terms actually signed</td><td>DSO gap × daily revenue</td></tr>
+    <tr><td>Payables</td><td>Pay on the terms available, not early</td><td>Terms gap × daily cost of goods</td></tr>
+  </table></div>
+  <p>Inventory write-offs and reserves are decided in this stage, with an approval limit set by value, so that the decision to destroy or discount stock is owned and documented rather than deferred.</p>
+
+  <h2>7. Stage 4: Sustain</h2>
+  <p>Working capital released by a project tends to return once the project ends, because the habits that created it are still in place. The last stage instruments the business so that the cash cycle, the cash buffer and the persistence of the newest cohort are measured every month, in software, without an analyst. In practice this runs on a financial-intelligence platform connected to the company's accounting system. The measurement is what keeps the result from reversing.</p>
+
+  <h2>8. Illustration on a US panel</h2>
+  <p>The <a href="./">Inventory-to-Cash Lab</a> applies the framework end to end to six fictional US businesses built from QuickBooks-style data: a home-goods retailer, an e-commerce brand, a food-service distributor, two manufacturers and a facility-services firm, with combined revenue of $64.5M.</p>
+  <div class="scroll"><table>
+    <tr><th>Business (fictional)</th><th>Primary leg</th><th class="n">CCC before</th><th class="n">CCC after</th><th class="n">Cash released</th><th class="n">Buffer days</th></tr>
+    <tr><td>Harbor Home Goods · retail, FL</td><td>Inventory</td><td class="n">129 d</td><td class="n">94 d</td><td class="n">$480K</td><td class="n">19 → 39</td></tr>
+    <tr><td>Peak Outfitters · e-commerce, CO</td><td>Inventory</td><td class="n">102 d</td><td class="n">81 d</td><td class="n">$203K</td><td class="n">22 → 35</td></tr>
+    <tr><td>Lakeside Supply Co. · distribution, TX</td><td>Receivables</td><td class="n">98 d</td><td class="n">74 d</td><td class="n">$1.08M</td><td class="n">24 → 47</td></tr>
+    <tr><td>Cedar Precision Parts · manufacturing, OH</td><td>Receivables</td><td class="n">123 d</td><td class="n">88 d</td><td class="n">$1.09M</td><td class="n">26 → 56</td></tr>
+    <tr><td>Brightline Packaging · manufacturing, GA</td><td>Receivables</td><td class="n">116 d</td><td class="n">87 d</td><td class="n">$766K</td><td class="n">21 → 48</td></tr>
+    <tr><td>Northfield Facility Services · B2B services, CA</td><td>Receivables</td><td class="n">56 d</td><td class="n">31 d</td><td class="n">$331K</td><td class="n">15 → 39</td></tr>
+    <tr class="hl"><td>Panel</td><td></td><td></td><td></td><td class="n">$3.96M</td><td></td></tr>
+  </table></div>
+  <p class="cap">All six businesses and their figures are synthetic and generated by a seeded model published with the lab. They illustrate how the method runs; they are not evidence of results.</p>
+
+  <h2>9. Running it in a small business</h2>
+  <p>The method needs no new system. Every input is a standard report from common small-business accounting software such as QuickBooks or Xero:</p>
+  <div class="scroll"><table>
+    <tr><th>Input</th><th>Standard report</th><th>Used in</th></tr>
+    <tr><td>Item quantities and cost at each month-end</td><td>Inventory valuation detail, saved monthly</td><td>Persistence, DIO</td></tr>
+    <tr><td>Receivables by customer and age</td><td>A/R ageing detail</td><td>DSO, ageing, concentration</td></tr>
+    <tr><td>Payables by supplier and age</td><td>A/P ageing detail, with supplier terms</td><td>DPO, terms gap, related parties</td></tr>
+    <tr><td>Revenue, cost of goods, cash outflows</td><td>Profit and loss, bank transactions</td><td>Cycle and buffer</td></tr>
+    <tr><td>Signed customer terms</td><td>Contracts (outside the software)</td><td>Validation of DSO terms</td></tr>
+  </table></div>
+  <p>A typical engagement takes 90 days. The first two weeks cover validation and measurement, the diagnosis is complete by day 30, release actions run from day 30 to day 90, and monthly instrumentation continues afterwards.</p>
+
+  <h2>10. Scope and limits</h2>
+  <p>The method measures and releases working capital; it does not value a business or replace an audit. Persistence identifies stock that did not move. Whether to discount, return, transfer or hold it remains a management decision, documented in Stage 3. Seasonal goods need a cohort that spans their season before a non-moving flag is acted on.</p>
+
+  <h2>About the author</h2>
+  <p>Guilherme Pastore is a finance leader in FP&amp;A, supply chain finance and business intelligence, with about 10 years at multinationals (Kenvue, Johnson &amp; Johnson, Nestlé, Samsung SDS). He co-founded GrouBee, a financial BPO and analytics firm, and leads the development of the method described here.</p>
+
+  <h2>How to cite</h2>
+  <div class="cite">Pastore, G. (2026). <i>Inventory-to-Cash Framework, version 1.0: a cash-cycle method for small and mid-sized businesses.</i> Published 21 December 2026. https://guilhermepastore.github.io/finance-analytics-portfolio/05-inventory-to-cash/framework.html</div>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Federal Reserve Banks (2025). <i>2025 Report on Employer Firms: Findings from the 2024 Small Business Credit Survey.</i> fedsmallbusiness.org.</li>
+    <li>JPMorgan Chase Institute (2016). <i>Cash is King: Flows, Balances, and Buffer Days. Evidence from 600,000 Small Businesses.</i></li>
+    <li>U.S. Census Bureau. <i>Retailers: Inventories to Sales Ratio</i> [RETAILIRSA], Manufacturing and Trade Inventories and Sales; retrieved from FRED, Federal Reserve Bank of St. Louis, December 2026.</li>
+  </ol>
+
+  <footer>Version history: v1.0, 21 December 2026, first public specification. The synthetic data, the generator code and the interactive lab are published in the same repository.</footer>
+</main>
+</body>
+</html>

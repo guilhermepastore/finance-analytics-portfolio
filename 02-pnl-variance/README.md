@@ -1,6 +1,6 @@
 # 02 · P&L Variance Analysis (Actual vs Budget)
 
-**[Open the live dashboard](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/02-pnl-variance/)**
+**[Open the live dashboard](https://guilhermepastore.github.io/finance-analytics-portfolio/02-pnl-variance/)**
 
 ![P&L Variance Analysis](../assets/pnl.png)
 

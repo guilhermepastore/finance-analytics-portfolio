@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory-to-Cash Lab · US small and mid-sized businesses | Guilherme Pastore</title>
+<meta name="claude:search" content="Interactive lab that applies a five-stage cash-cycle method (validate, measure, diagnose, release, sustain) to six fictional US small businesses. Pick a firm to see its data checks, cash conversion cycle, idle inventory by persistence threshold, a ranked 90-day cash plan and monthly tracking. Clean white finance dashboard; also called a working capital or cash release simulator.">
+<meta name="description" content="The Inventory-to-Cash Framework applied to a synthetic panel of six US small and mid-sized businesses: validate, measure, diagnose, release, sustain. By Guilherme Pastore.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>:root{
+  color-scheme: light;
+  --page:#f6f7f9; --surface-1:#ffffff; --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --border:rgba(11,11,11,0.10);
+  --accent:#1b64be;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
+  --q1:#84b9f3; --q2:#338ced; --q3:#1b64be; --q4:#0e3d7e; --q0:#cfd8e3;
+  --pos:#257de0; --neg:#ec4647; --total:#5b6573;
+  --good:#006c10; --bad:#c0302f; --neutral-mid:#efefef;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#0b0b0b; --surface-1:#191919; --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,0.10);
+    --accent:#6aabf1;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
+    --q1:#1757ac; --q2:#2370cd; --q3:#519ced; --q4:#9dc8f7; --q0:#3a4250;
+    --pos:#338ced; --neg:#eb6263; --total:#8a93a0;
+    --good:#53c556; --bad:#eb6263; --neutral-mid:#383838;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
+a{color:var(--accent)}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 24px 48px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header.top h1{font-size:24px;margin:0 0 4px;font-weight:650;letter-spacing:-0.01em}
+header.top .sub{color:var(--text-secondary);font-size:13px}
+header.top .by{font-size:13px;color:var(--text-secondary);text-align:right}
+header.top .by a{text-decoration:none}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+  background:var(--surface-1);border:1px solid var(--border);color:var(--text-secondary);margin-left:6px;vertical-align:middle}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:var(--surface-1);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+.filters label{display:flex;flex-direction:column;font-size:11px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;gap:4px}
+.filters select,.filters button.seg{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-1);
+  border:1px solid var(--axis);border-radius:8px;padding:6px 10px;min-width:140px}
+.segwrap{display:flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.segwrap button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--text-primary);padding:6px 12px;cursor:pointer}
+.segwrap button.on{background:var(--accent);color:#fff}
+.filters .note{margin-left:auto;font-size:12px;color:var(--text-secondary);max-width:340px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .lbl{font-size:12px;color:var(--text-secondary);font-weight:600}
+.kpi .val{font-size:26px;font-weight:650;margin:4px 0 2px;letter-spacing:-0.01em}
+.kpi .dlt{font-size:12px;color:var(--text-secondary)}
+.dlt .up-good,.dlt .down-good{color:var(--good);font-weight:600}
+.dlt .up-bad,.dlt .down-bad{color:var(--bad);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px 12px;min-width:0}
+.card h2{font-size:14px;margin:0;font-weight:650}
+.card .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.card .cs{font-size:12px;color:var(--text-secondary);margin:0 0 8px}
+.card .tbtn{font:inherit;font-size:12px;color:var(--accent);background:none;border:0;cursor:pointer;padding:0;white-space:nowrap}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+@media (max-width:960px){.span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}}
+.cbox{position:relative;height:300px}
+.cbox.tall{height:400px}
+table.dt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.dt th{text-align:right;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--axis);padding:6px 8px;white-space:nowrap}
+table.dt td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt tr.sum td{font-weight:650;border-top:1px solid var(--axis)}
+table.dt td.fav{color:var(--good)} table.dt td.unf{color:var(--bad)}
+.tview{display:none;max-height:300px;overflow:auto}
+.card.show-table .tview{display:block}.card.show-table .cbox{display:none}
+.scroll{overflow:auto;max-height:420px}
+.insights{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-top:16px}
+.insights h2{font-size:14px;margin:0 0 6px}
+.insights ul{margin:0;padding-left:18px;color:var(--text-primary)}
+.insights li{margin:4px 0}
+footer.foot{margin-top:24px;font-size:12px;color:var(--text-secondary)}
+.slider{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:10px 0}
+.slider input{width:100%}
+.slider .sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bigout{font-size:30px;font-weight:650;margin:6px 0 2px}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.flow>div{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:10px 12px;position:relative}
+.flow>div:last-child{background:var(--text-primary);color:var(--surface-1)}
+.flow>div:last-child .fs{color:var(--surface-1);opacity:.8}
+.flow b{display:block;font-size:12px;letter-spacing:.02em}
+.flow .fv{font-size:18px;font-weight:650;margin:2px 0}
+.flow .fs{font-size:11.5px;color:var(--text-secondary)}
+@media (max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stage{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;margin-right:6px;vertical-align:middle}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--grid);font-size:13px}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;text-align:center;align-self:start}
+.tag.fail{background:#fde8e8;color:#a32020}.tag.adjust{background:#fff4d6;color:#7a5400}.tag.ok{background:#e3f4e6;color:#0b5d1e}
+@media (prefers-color-scheme:dark){.tag.fail{background:#4a1d1d;color:#ffb3b3}.tag.adjust{background:#4a3a10;color:#ffe08a}.tag.ok{background:#173d22;color:#9be3a8}}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.mini div{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-size:20px}.mini span{font-size:12px;color:var(--text-secondary)}
+table.dt tr.sel td{background:rgba(37,125,224,.08)}
+table.dt tbody tr.click{cursor:pointer}
+.tctl{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0 8px}
+.tctl input{flex:1}
+.callout{border-left:3px solid var(--accent);padding:8px 12px;background:var(--surface-1);border-radius:0 8px 8px 0;font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Inventory-to-Cash Lab <span class="badge">US SMB panel · 6 fictional firms</span></h1>
+      <div class="sub">The Inventory-to-Cash Framework applied end to end on QuickBooks-style data: validate, measure, diagnose, release, sustain. <a href="framework.html">Read the framework →</a></div>
+    </div>
+    <div class="by">Guilherme Pastore · Finance &amp; Analytics<br><a href="../">← Portfolio home</a></div>
+  </header>
+
+  <div class="kpis" id="panelKpis"></div>
+
+  <div class="card span-12" style="margin-bottom:16px">
+    <div class="ch"><h2>Panel: six businesses, one method</h2></div>
+    <p class="cs">Triage sets the leg examined first: retail and e-commerce start with inventory, manufacturing, distribution and B2B services with receivables. Click a row to open that firm.</p>
+    <div class="scroll"><table class="dt" id="tPanel"></table></div>
+  </div>
+
+  <div class="filters">
+    <label>Business<select id="fFirm"></select></label>
+    <div class="note" id="firmDesc"></div>
+  </div>
+
+  <div class="flow" id="flow"></div>
+
+  <div class="grid">
+    <div class="card span-5">
+      <div class="ch"><h2><span class="stage">0</span>Validate</h2></div>
+      <p class="cs">No field is trusted because of its name. Every input is tested against an independent source before any measurement.</p>
+      <ul class="vlist" id="vlist"></ul>
+    </div>
+    <div class="card span-7" id="cMeasure">
+      <div class="ch"><h2><span class="stage">1</span>Measure</h2><button class="tbtn">Show table</button></div>
+      <p class="cs" id="sMeasure"></p>
+      <div class="cbox"><canvas id="chMeasure"></canvas></div><div class="tview"></div>
+    </div>
+
+    <div class="card span-6" id="cCurve">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · persistence of the opening cohort</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Share of opening inventory value still on hand (lowest level reached so far), by month-end</p>
+      <div class="cbox"><canvas id="chCurve"></canvas></div><div class="tview"></div>
+      <div class="callout" id="noInv" style="display:none">No inventory: triage skips the inventory leg for this business.</div>
+    </div>
+    <div class="card span-6" id="cSens">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · threshold sensitivity</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">An item is non-moving when its lowest month-end balance never fell below T × its opening balance. Idle capital = lowest quantity × unit cost.</p>
+      <div class="tctl"><span>T</span><input type="range" id="sT" min="0" max="6" value="4" step="1"><b id="vT"></b></div>
+      <div class="cbox" style="height:250px"><canvas id="chSens"></canvas></div><div class="tview"></div>
+    </div>
+    <div class="card span-12">
+      <div class="ch"><h2><span class="stage">2</span>Diagnose · receivables and payables</h2></div>
+      <div class="mini" id="arap"></div>
+    </div>
+
+    <div class="card span-7">
+      <div class="ch"><h2><span class="stage">3</span>Release · 90-day plan</h2></div>
+      <p class="cs">Actions ranked by cash released per unit of effort (1 = low, 3 = high), each with an owner and a date</p>
+      <div class="scroll"><table class="dt" id="tPlan"></table></div>
+    </div>
+    <div class="card span-5" id="cSustain">
+      <div class="ch"><h2><span class="stage">4</span>Sustain</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Cash conversion cycle measured monthly in software, before, during and after the engagement</p>
+      <div class="cbox"><canvas id="chSustain"></canvas></div><div class="tview"></div>
+    </div>
+  </div>
+
+  <div class="insights"><h2>What the lab shows</h2><ul id="insights"></ul></div>
+  <footer class="foot">The six businesses and all figures are fictional and generated by a seeded Python model (generator/generate_lab.py). The method, thresholds and decision rules are those of the Inventory-to-Cash Framework v1.0. Built by Guilherme Pastore.</footer>
+</div>
+<script>// Shared helpers for the portfolio dashboards (Chart.js 4)
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmtM = v => {
+  const a = Math.abs(v), s = v < 0 ? "-" : "";
+  if (a >= 1e9) return s + "$" + (a / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return s + "$" + (a / 1e3).toFixed(0) + "K";
+  return s + "$" + a.toFixed(0);
+};
+const fmtSignedM = v => (v > 0 ? "+" : "") + fmtM(v);
+const fmtPct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const fmtDays = v => (v == null || !isFinite(v)) ? "–" : Math.round(v) + " d";
+const daysIn = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo, 0).getDate(); };
+const monthLabel = m => { const [y, mo] = m.split("-").map(Number);
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][mo - 1] + " " + String(y).slice(2); };
+
+function fillSelect(el, opts, allLabel, def) {
+  el.innerHTML = (allLabel ? `<option value="__all">${allLabel}</option>` : "") +
+    opts.map(o => `<option value="${o.value ?? o}">${o.label ?? o}</option>`).join("");
+  if (def !== undefined) el.value = def;
+}
+
+// delta helper: returns html; goodWhen = "up" | "down"
+function delta(cur, prev, goodWhen, kind, label) {
+  if (prev == null || !isFinite(prev) || cur == null) return `<span>no comparison</span>`;
+  const d = cur - prev;
+  let txt;
+  if (kind === "days") txt = (d > 0 ? "+" : "") + Math.round(d) + " d";
+  else if (kind === "pp") txt = (d > 0 ? "+" : "") + (d * 100).toFixed(1) + " pp";
+  else txt = (d > 0 ? "+" : "") + (prev ? (d / Math.abs(prev) * 100).toFixed(1) : "0") + "%";
+  const up = d > 0, good = (goodWhen === "up") === up;
+  const arrow = Math.abs(d) < 1e-9 ? "■" : (up ? "▲" : "▼");
+  const cls = Math.abs(d) < 1e-9 ? "" : (good ? (up ? "up-good" : "down-good") : (up ? "up-bad" : "down-bad"));
+  return `<span class="${cls}">${arrow} ${txt}</span> ${label}`;
+}
+
+function baseOptions(extra = {}) {
+  const grid = css("--grid"), tx = css("--text-secondary");
+  Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = tx;
+  return Object.assign({
+    responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+    interaction: { mode: "index", intersect: false },
+    plugins: {
+      legend: { position: "top", align: "start", labels: { boxWidth: 10, boxHeight: 10, useBorderRadius: true, borderRadius: 2 } },
+      tooltip: { padding: 10, boxPadding: 4 }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: css("--axis") } },
+      y: { grid: { color: grid }, border: { display: false } }
+    }
+  }, extra);
+}
+
+const charts = {};
+function draw(id, cfg) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), cfg);
+  return charts[id];
+}
+
+// Table view toggle for a chart card. rowsFn returns {head:[], rows:[[]]}
+function tableToggle(cardId, rowsFn) {
+  const card = document.getElementById(cardId);
+  const btn = card.querySelector(".tbtn"), box = card.querySelector(".tview");
+  const render = () => {
+    const { head, rows } = rowsFn();
+    box.innerHTML = `<table class="dt"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
+      rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
+  };
+  btn.onclick = () => { card.classList.toggle("show-table"); btn.textContent = card.classList.contains("show-table") ? "Show chart" : "Show table"; render(); };
+  card._renderTable = () => { if (card.classList.contains("show-table")) render(); };
+}
+
+function onSchemeChange(fn) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", fn);
+}
+</script>
+<script>
+{
+const D = {"firms":[{"id":"HHG","name":"Harbor Home Goods","model":"Retail","desc":"Home goods retailer, 3 stores + online","state":"Florida","revenue":9400000.0,"gm":0.46,"primary":"Inventory","items":1250,"inventory":2067958,"ar":103014,"ap":333764,"dio":148.7,"dso":4,"dso_contract":3,"dpo":24,"terms":45,"ccc":128.7,"cash":459956,"buffer":19,"daily_out":24208,"daily_rev":25753,"daily_cogs":13907,"top5":0.0,"overdue":0,"over60":0,"sens":[{"T":0.7,"items":410,"idle":650762},{"T":0.75,"items":405,"idle":644654},{"T":0.8,"items":398,"idle":637272},{"T":0.85,"items":393,"idle":636130},{"T":0.9,"items":377,"idle":627900},{"T":0.95,"items":304,"idle":502282},{"T":1.0,"items":253,"idle":438589}],"curve":[1.0,0.9046,0.8237,0.736,0.6583,0.5764,0.4914],"validate":[["fail","The item field 'Last received' had been reused by staff to store the reorder date. Item age was rebuilt from the purchase history instead."],["adjust","The QuickBooks Inventory Asset balance differed from the item valuation report by 6.8%. A count at the largest store set the item valuation as the reference."]],"released":480400,"buffer_after":38.8,"ccc_after":94.2,"actions":[{"firm_id":"HHG","rank":1,"leg":"Inventory","action":"Stop replenishment on non-moving items","cash":157000.0,"effort":1,"owner":"Purchasing lead","due_day":30},{"firm_id":"HHG","rank":2,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":146000.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"HHG","rank":3,"leg":"Inventory","action":"Clearance channel for non-moving items (recovery at ~55% of cost)","cash":120900.0,"effort":2,"owner":"Store / e-commerce manager","due_day":60},{"firm_id":"HHG","rank":4,"leg":"Inventory","action":"Return-to-vendor where supplier terms allow","cash":56500.0,"effort":2,"owner":"Owner + purchasing","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[126.9,133.7,127.3,117.3,106.2,95.0,95.8,95.4,92.6,98.9,90.0,93.7]}},{"id":"POT","name":"Peak Outfitters","model":"E-commerce","desc":"Online outdoor gear brand","state":"Colorado","revenue":6100000.0,"gm":0.42,"primary":"Inventory","items":820,"inventory":1127052,"ar":100274,"ap":193863,"dio":116.3,"dso":6,"dso_contract":5,"dpo":20,"terms":30,"ccc":102.3,"cash":345611,"buffer":22,"daily_out":15710,"daily_rev":16712,"daily_cogs":9693,"top5":0.0,"overdue":0,"over60":0,"sens":[{"T":0.7,"items":234,"idle":309975},{"T":0.75,"items":229,"idle":308033},{"T":0.8,"items":223,"idle":305354},{"T":0.85,"items":218,"idle":299497},{"T":0.9,"items":207,"idle":290116},{"T":0.95,"items":174,"idle":235638},{"T":1.0,"items":141,"idle":192039}],"curve":[1.0,0.8954,0.8091,0.7249,0.6426,0.5574,0.4697],"validate":[["adjust","Returned goods were booked back to stock at full cost, including 3PL damaged units. Damaged units were removed from the cohort."],["ok","The item list, the inventory valuation report and the general ledger reconciled within 0.5%."]],"released":202900,"buffer_after":34.9,"ccc_after":81.3,"actions":[{"firm_id":"POT","rank":1,"leg":"Inventory","action":"Stop replenishment on non-moving items","cash":72500.0,"effort":1,"owner":"Purchasing lead","due_day":30},{"firm_id":"POT","rank":2,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":48500.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"POT","rank":3,"leg":"Inventory","action":"Clearance channel for non-moving items (recovery at ~55% of cost)","cash":55800.0,"effort":2,"owner":"Store / e-commerce manager","due_day":60},{"firm_id":"POT","rank":4,"leg":"Inventory","action":"Return-to-vendor where supplier terms allow","cash":26100.0,"effort":2,"owner":"Owner + purchasing","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[103.8,104.4,101.0,96.2,89.2,80.4,81.5,78.3,82.2,84.0,82.6,83.1]}},{"id":"LSC","name":"Lakeside Supply Co.","model":"Wholesale distribution","desc":"Food-service supplies distributor","state":"Texas","revenue":18500000.0,"gm":0.24,"primary":"Receivables","items":640,"inventory":2855348,"ar":2635616,"ap":1078575,"dio":74.1,"dso":52,"dso_contract":30,"dpo":28,"terms":45,"ccc":98.1,"cash":1143452,"buffer":24,"daily_out":47644,"daily_rev":50685,"daily_cogs":38521,"top5":0.641,"overdue":636240,"over60":190872,"sens":[{"T":0.7,"items":99,"idle":403499},{"T":0.75,"items":95,"idle":357554},{"T":0.8,"items":89,"idle":349545},{"T":0.85,"items":85,"idle":339328},{"T":0.9,"items":80,"idle":325477},{"T":0.95,"items":60,"idle":226936},{"T":1.0,"items":53,"idle":197378}],"curve":[1.0,0.8706,0.7705,0.6645,0.5643,0.4553,0.3539],"validate":[["fail","34% of accounts payable was owed to a warehouse company owned by the same shareholders. It was treated as a related-party transfer and excluded from DPO."],["adjust","Customer deposits were netted inside A/R as credit balances. They were reclassified, and DSO was recomputed on gross receivables."]],"released":1082800,"buffer_after":46.7,"ccc_after":73.6,"actions":[{"firm_id":"LSC","rank":1,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":327400.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"LSC","rank":2,"leg":"Receivables","action":"Bill on the contractual terms actually signed and enforce them","cash":334500.0,"effort":2,"owner":"Owner + sales","due_day":60},{"firm_id":"LSC","rank":3,"leg":"Inventory","action":"Stop replenishment on non-moving items","cash":81400.0,"effort":1,"owner":"Purchasing lead","due_day":30},{"firm_id":"LSC","rank":4,"leg":"Receivables","action":"Deposits or milestone billing on new large orders","cash":152100.0,"effort":3,"owner":"Owner","due_day":90},{"firm_id":"LSC","rank":5,"leg":"Receivables","action":"Collect invoices more than 60 days past due, with a weekly call list","cash":95400.0,"effort":2,"owner":"Office manager","due_day":30},{"firm_id":"LSC","rank":6,"leg":"Inventory","action":"Clearance channel for non-moving items (recovery at ~55% of cost)","cash":62700.0,"effort":2,"owner":"Store / e-commerce manager","due_day":60},{"firm_id":"LSC","rank":7,"leg":"Inventory","action":"Return-to-vendor where supplier terms allow","cash":29300.0,"effort":2,"owner":"Owner + purchasing","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[98.3,99.0,96.5,91.2,84.4,73.4,73.5,75.0,73.7,73.7,68.4,70.6]}},{"id":"CPP","name":"Cedar Precision Parts","model":"Manufacturing","desc":"Machined components for OEMs","state":"Ohio","revenue":14200000.0,"gm":0.31,"primary":"Receivables","items":310,"inventory":2351274,"ar":2645479,"ap":885847,"dio":87.6,"dso":68,"dso_contract":45,"dpo":33,"terms":60,"ccc":122.6,"cash":950816,"buffer":26,"daily_out":36570,"daily_rev":38904,"daily_cogs":26844,"top5":0.547,"overdue":861027,"over60":258308,"sens":[{"T":0.7,"items":71,"idle":542652},{"T":0.75,"items":66,"idle":490868},{"T":0.8,"items":62,"idle":418662},{"T":0.85,"items":61,"idle":415707},{"T":0.9,"items":56,"idle":404283},{"T":0.95,"items":44,"idle":345610},{"T":1.0,"items":41,"idle":327021}],"curve":[1.0,0.8861,0.8063,0.7091,0.6271,0.5306,0.4425],"validate":[["adjust","Unapplied customer payments of $212K sat in A/R aging as open invoices. They were matched before ageing was measured."],["ok","The raw-material item list reconciled to the ledger, and the work-in-progress valuation was confirmed with the controller."]],"released":1092000,"buffer_after":55.9,"ccc_after":87.9,"actions":[{"firm_id":"CPP","rank":1,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":362400.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"CPP","rank":2,"leg":"Receivables","action":"Bill on the contractual terms actually signed and enforce them","cash":268400.0,"effort":2,"owner":"Owner + sales","due_day":60},{"firm_id":"CPP","rank":3,"leg":"Inventory","action":"Stop replenishment on non-moving items","cash":101100.0,"effort":1,"owner":"Purchasing lead","due_day":30},{"firm_id":"CPP","rank":4,"leg":"Receivables","action":"Collect invoices more than 60 days past due, with a weekly call list","cash":129200.0,"effort":2,"owner":"Office manager","due_day":30},{"firm_id":"CPP","rank":5,"leg":"Inventory","action":"Clearance channel for non-moving items (recovery at ~55% of cost)","cash":77800.0,"effort":2,"owner":"Store / e-commerce manager","due_day":60},{"firm_id":"CPP","rank":6,"leg":"Receivables","action":"Deposits or milestone billing on new large orders","cash":116700.0,"effort":3,"owner":"Owner","due_day":90},{"firm_id":"CPP","rank":7,"leg":"Inventory","action":"Return-to-vendor where supplier terms allow","cash":36400.0,"effort":2,"owner":"Owner + purchasing","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[121.2,124.8,122.0,111.3,98.8,86.9,84.9,83.0,86.7,87.9,88.9,85.4]}},{"id":"BPK","name":"Brightline Packaging","model":"Manufacturing","desc":"Custom corrugated packaging","state":"Georgia","revenue":11000000.0,"gm":0.27,"primary":"Receivables","items":240,"inventory":1861485,"ar":1838356,"ap":660000,"dio":84.6,"dso":61,"dso_contract":30,"dpo":30,"terms":45,"ccc":115.6,"cash":594904,"buffer":21,"daily_out":28329,"daily_rev":30137,"daily_cogs":22000,"top5":0.651,"overdue":629723,"over60":188917,"sens":[{"T":0.7,"items":40,"idle":305490},{"T":0.75,"items":40,"idle":305490},{"T":0.8,"items":38,"idle":288627},{"T":0.85,"items":36,"idle":274305},{"T":0.9,"items":31,"idle":254381},{"T":0.95,"items":27,"idle":236367},{"T":1.0,"items":20,"idle":180219}],"curve":[1.0,0.8788,0.7742,0.69,0.5711,0.4811,0.3759],"validate":[["fail","Contract payment terms in QuickBooks showed 'Net 30' for every customer, but signed contracts showed Net 45 for two key accounts. The terms granted were taken from the contracts."],["ok","Inventory and payables reconciled to the ledger."]],"released":765700,"buffer_after":48.0,"ccc_after":86.5,"actions":[{"firm_id":"BPK","rank":1,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":165000.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"BPK","rank":2,"leg":"Receivables","action":"Bill on the contractual terms actually signed and enforce them","cash":280300.0,"effort":2,"owner":"Owner + sales","due_day":60},{"firm_id":"BPK","rank":3,"leg":"Inventory","action":"Stop replenishment on non-moving items","cash":63600.0,"effort":1,"owner":"Purchasing lead","due_day":30},{"firm_id":"BPK","rank":4,"leg":"Receivables","action":"Collect invoices more than 60 days past due, with a weekly call list","cash":94500.0,"effort":2,"owner":"Office manager","due_day":30},{"firm_id":"BPK","rank":5,"leg":"Receivables","action":"Deposits or milestone billing on new large orders","cash":90400.0,"effort":3,"owner":"Owner","due_day":90},{"firm_id":"BPK","rank":6,"leg":"Inventory","action":"Clearance channel for non-moving items (recovery at ~55% of cost)","cash":49000.0,"effort":2,"owner":"Store / e-commerce manager","due_day":60},{"firm_id":"BPK","rank":7,"leg":"Inventory","action":"Return-to-vendor where supplier terms allow","cash":22900.0,"effort":2,"owner":"Owner + purchasing","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[114.5,118.8,114.7,106.7,95.9,87.7,87.8,86.4,87.6,85.9,80.8,90.1]}},{"id":"NFS","name":"Northfield Facility Services","model":"B2B services","desc":"Commercial cleaning and maintenance","state":"California","revenue":5300000.0,"gm":0.35,"primary":"Receivables","items":0,"inventory":0,"ar":1074521,"ap":169890,"dio":0.0,"dso":74,"dso_contract":30,"dpo":18,"terms":30,"ccc":56.0,"cash":204740,"buffer":15,"daily_out":13649,"daily_rev":14521,"daily_cogs":9438,"top5":0.483,"overdue":262553,"over60":78766,"sens":[{"T":0.7,"items":0,"idle":0},{"T":0.75,"items":0,"idle":0},{"T":0.8,"items":0,"idle":0},{"T":0.85,"items":0,"idle":0},{"T":0.9,"items":0,"idle":0},{"T":0.95,"items":0,"idle":0},{"T":1.0,"items":0,"idle":0}],"curve":[],"validate":[["adjust","Retainage billed on long contracts was mixed with overdue invoices. It was split out, because retainage is due only at contract completion."],["ok","No inventory: the Inventory leg was skipped by triage."]],"released":331300,"buffer_after":39.3,"ccc_after":31.1,"actions":[{"firm_id":"NFS","rank":1,"leg":"Receivables","action":"Bill on the contractual terms actually signed and enforce them","cash":191700.0,"effort":2,"owner":"Owner + sales","due_day":60},{"firm_id":"NFS","rank":2,"leg":"Payables","action":"Pay suppliers on the terms available, not early","cash":56600.0,"effort":1,"owner":"Bookkeeper","due_day":30},{"firm_id":"NFS","rank":3,"leg":"Receivables","action":"Collect invoices more than 60 days past due, with a weekly call list","cash":39400.0,"effort":2,"owner":"Office manager","due_day":30},{"firm_id":"NFS","rank":4,"leg":"Receivables","action":"Deposits or milestone billing on new large orders","cash":43600.0,"effort":3,"owner":"Owner","due_day":90}],"sustain":{"months":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"ccc":[55.3,57.2,57.7,47.0,39.2,30.4,31.3,29.4,32.8,31.4,32.7,30.4]}}],"T":[0.7,0.75,0.8,0.85,0.9,0.95,1.0]};
+const F = D.firms, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+fillSelect($("fFirm"), F.map(f => ({ value: f.id, label: f.name + " · " + f.model })), null, F[0].id);
+let cur = F[0];
+
+// panel
+const tot = F.reduce((a, f) => a + f.released, 0);
+const med = arr => { const s = arr.slice().sort((a, b) => a - b), m = s.length / 2; return s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2; };
+const cccCut = F.reduce((a, f) => a + (f.ccc - f.ccc_after), 0) / F.length;
+$("panelKpis").innerHTML = [
+  ["Cash released in 90 days", fmtM(tot), "across the six businesses"],
+  ["Cash conversion cycle", "−" + Math.round(cccCut) + " d", "average reduction per firm"],
+  ["Median cash buffer", Math.round(med(F.map(f => f.buffer))) + " → " + Math.round(med(F.map(f => f.buffer_after))) + " d", "days of outflows covered by cash"],
+  ["Method", "5 stages", "Validate · Measure · Diagnose · Release · Sustain"]
+].map(k => `<div class="kpi"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="dlt">${k[2]}</div></div>`).join("");
+
+function panelTable() {
+  $("tPanel").innerHTML = "<thead><tr><th>Business</th><th style='text-align:left'>Model</th><th style='text-align:left'>State</th><th>Revenue</th><th style='text-align:left'>Primary leg</th><th>CCC before</th><th>CCC after</th><th>Cash released</th><th>Buffer days</th></tr></thead><tbody>" +
+    F.map(f => `<tr class="click ${f.id === cur.id ? "sel" : ""}" data-id="${f.id}"><td><b>${esc(f.name)}</b></td><td style="text-align:left">${esc(f.model)}</td><td style="text-align:left">${esc(f.state)}</td><td>${fmtM(f.revenue)}</td><td style="text-align:left">${f.primary}</td><td>${Math.round(f.ccc)} d</td><td>${Math.round(f.ccc_after)} d</td><td>${fmtM(f.released)}</td><td>${f.buffer} → ${Math.round(f.buffer_after)}</td></tr>`).join("") +
+    `<tr class="sum"><td>Panel</td><td></td><td></td><td>${fmtM(F.reduce((a, f) => a + f.revenue, 0))}</td><td></td><td></td><td></td><td>${fmtM(tot)}</td><td></td></tr></tbody>`;
+  document.querySelectorAll("#tPanel tr.click").forEach(r => r.onclick = () => { $("fFirm").value = r.dataset.id; render(); });
+}
+
+function render() {
+  cur = F.find(f => f.id === $("fFirm").value);
+  const f = cur, T = D.T[+$("sT").value], s90 = f.sens.find(x => x.T === 0.9), sT = f.sens.find(x => x.T === T);
+  panelTable();
+  $("firmDesc").textContent = f.desc + " · " + f.state + " · revenue " + fmtM(f.revenue) + " · gross margin " + fmtPct(f.gm, 0) + " · triage → " + f.primary + " first";
+  const v = f.validate, nFix = v.filter(x => x[0] !== "ok").length;
+  $("flow").innerHTML = [
+    ["0 · Validate", nFix + " issue" + (nFix === 1 ? "" : "s") + " fixed", "before any number was computed"],
+    ["1 · Measure", Math.round(f.ccc) + " d cycle", "vs " + f.buffer + " d of cash buffer"],
+    ["2 · Diagnose", f.items ? fmtM(s90.idle) + " idle" : fmtM(f.over60) + " > 60 d", f.items ? "non-moving stock at T = 0.90" : "receivables past due"],
+    ["3 · Release", fmtM(f.released), f.actions.length + " actions in 90 days"],
+    ["4 · Sustain", Math.round(f.ccc_after) + " d cycle", "held after the engagement"]
+  ].map(x => `<div><b>${x[0]}</b><div class="fv">${x[1]}</div><div class="fs">${x[2]}</div></div>`).join("");
+
+  const lab = { fail: "Failure caught", adjust: "Adjusted", ok: "Passed" };
+  $("vlist").innerHTML = v.map(x => `<li><span class="tag ${x[0]}">${lab[x[0]]}</span><span>${esc(x[1])}</span></li>`).join("");
+
+  // Measure
+  $("sMeasure").textContent = "Days. CCC = DIO + DSO − DPO, set against the cash buffer (cash ÷ average daily outflows)";
+  const mv = [f.dio, f.dso, -f.dpo, f.ccc, f.buffer];
+  const mc = [css("--s1"), css("--s1"), css("--s3"), css("--total"), css("--s2")];
+  draw("chMeasure", { type: "bar", data: { labels: ["DIO", "DSO", "DPO (−)", "Cash cycle", "Cash buffer"], datasets: [{ data: mv, backgroundColor: mc, borderRadius: 4, borderSkipped: false, barPercentage: 0.6 }] },
+    options: baseOptions({ interaction: { mode: "nearest", intersect: true }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => Math.round(Math.abs(c.raw)) + " days" } } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => v + " d" } } } }),
+    plugins: [{ id: "lbl", afterDatasetsDraw(ch) { const { ctx } = ch, m = ch.getDatasetMeta(0); ctx.save(); ctx.font = "600 11px system-ui"; ctx.fillStyle = css("--text-primary"); ctx.textAlign = "center";
+      m.data.forEach((b, i) => ctx.fillText(Math.round(Math.abs(mv[i])) + " d", b.x, mv[i] >= 0 ? b.y - 6 : b.y + 14)); ctx.restore(); } }] });
+
+  // Diagnose: curve + sensitivity
+  const hasInv = f.items > 0;
+  $("noInv").style.display = hasInv ? "none" : "block";
+  $("cSens").style.display = hasInv ? "" : "none";
+  $("cCurve").className = "card " + (hasInv ? "span-6" : "span-12");
+  $("cCurve").querySelector(".cs").style.display = hasInv ? "" : "none";
+  $("cCurve").querySelector(".tbtn").style.display = hasInv ? "" : "none";
+  $("chCurve").parentElement.style.display = hasInv ? "" : "none";
+  if (hasInv) draw("chCurve", { type: "line", data: { labels: f.curve.map((_, i) => i === 0 ? "Opening" : "Month " + i), datasets: [{ label: "Opening cohort still on hand", data: f.curve, borderColor: css("--s1"), backgroundColor: css("--s1"), borderWidth: 2, pointRadius: 3, tension: 0.2 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtPct(c.raw) + " of opening value" } } },
+      scales: { x: { grid: { display: false } }, y: { min: 0, max: 1, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => fmtPct(v, 0) } } } }) });
+  else if (charts.chCurve) { charts.chCurve.destroy(); delete charts.chCurve; }
+
+  $("vT").textContent = "T = " + T.toFixed(2) + (hasInv ? " · " + sT.items.toLocaleString() + " items · " + fmtM(sT.idle) : "");
+  draw("chSens", { type: "bar", data: { labels: D.T.map(t => t.toFixed(2)), datasets: [{ label: "Idle capital", data: f.sens.map(x => x.idle),
+      backgroundColor: D.T.map(t => t === T ? css("--s2") : t <= 0.9 ? css("--s1") : css("--q0")), borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, barPercentage: 0.7 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Idle capital ${fmtM(c.raw)} · ${f.sens[c.dataIndex].items} items` } } },
+      scales: { x: { grid: { display: false }, title: { display: true, text: "Persistence threshold T" } }, y: { beginAtZero: true, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => fmtM(v) } } } }) });
+
+  // receivables & payables
+  const cards = [];
+  if (f.primary === "Receivables" || f.dso > 10) cards.push(
+    [f.dso + " d", "DSO actual vs " + f.dso_contract + " d on signed contracts"],
+    [fmtPct(f.overdue / f.ar, 0), "of receivables past due (" + fmtM(f.overdue) + ")"],
+    [fmtM(f.over60), "more than 60 days past due"],
+    [fmtPct(f.top5, 0), "of receivables owed by the top 5 customers"]);
+  cards.push([f.dpo + " d", "DPO paid vs " + f.terms + " d of supplier terms available"],
+    [Math.max(f.terms - f.dpo, 0) + " d", "of supplier credit surrendered by paying early"]);
+  $("arap").innerHTML = cards.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
+
+  // Release
+  $("tPlan").innerHTML = "<thead><tr><th>#</th><th style='text-align:left'>Leg</th><th style='text-align:left'>Action</th><th>Cash</th><th>Effort</th><th style='text-align:left'>Owner</th><th>Due</th></tr></thead><tbody>" +
+    f.actions.map(a => `<tr><td>${a.rank}</td><td style="text-align:left">${a.leg}</td><td style="text-align:left;white-space:normal">${esc(a.action)}</td><td>${fmtM(a.cash)}</td><td>${a.effort}</td><td style="text-align:left">${esc(a.owner)}</td><td>Day ${a.due_day}</td></tr>`).join("") +
+    `<tr class="sum"><td></td><td></td><td style="text-align:left">Total released</td><td>${fmtM(f.released)}</td><td></td><td></td><td></td></tr></tbody>`;
+
+  // Sustain
+  const ph = f.sustain.months.map((_, i) => i < 3 ? css("--q0") : i < 6 ? css("--s2") : css("--s1"));
+  draw("chSustain", { type: "bar", data: { labels: f.sustain.months.map(monthLabel), datasets: [{ label: "Cash conversion cycle", data: f.sustain.ccc, backgroundColor: ph, borderRadius: { topLeft: 4, topRight: 4 }, borderSkipped: false, barPercentage: 0.75 }] },
+    options: baseOptions({ plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => Math.round(c.raw) + " days · " + (c.dataIndex < 3 ? "baseline" : c.dataIndex < 6 ? "engagement" : "sustain") } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => v + " d" } } } }) });
+
+  document.querySelectorAll(".card").forEach(c => c._renderTable && c._renderTable());
+
+  const st = Object.fromEntries(f.sens.map(x => [x.T, x.idle]));
+  const lowStep = st[0.7] ? (st[0.7] - st[0.9]) / st[0.9] : 0, hiStep = st[0.9] ? (st[0.9] - st[0.95]) / st[0.9] : 0;
+  $("insights").innerHTML = [
+    `<b>${esc(f.name)}</b> runs a ${Math.round(f.ccc)}-day cash cycle on ${f.buffer} days of cash buffer. Its cash cycle is ${Math.round(f.ccc - f.buffer)} days longer than the cash it holds can cover.`,
+    hasInv ? `Persistence finds <b>${fmtM(s90.idle)}</b> of inventory that never moved in six months. Moving T from 0.70 to 0.90 changes it by ${fmtPct(lowStep, 0)}; the single step from 0.90 to 0.95 changes it by ${fmtPct(hiStep, 0)}. That is why the method fixes T at 0.90, the last point where the result reads the inventory and not the parameter.` :
+      `With no inventory, triage sends the work straight to receivables: DSO of ${f.dso} days against ${f.dso_contract} days on signed contracts.`,
+    `The 90-day plan releases <b>${fmtM(f.released)}</b>, taking cash buffer from ${f.buffer} to ${Math.round(f.buffer_after)} days of outflows. Across the panel the method releases ${fmtM(tot)}.`,
+    `Validation changed the answer before any measurement: ${esc(v.find(x => x[0] !== "ok")?.[1] || "all inputs reconciled.")}`
+  ].map(x => `<li>${x}</li>`).join("");
+}
+tableToggle("cMeasure", () => ({ head: ["Measure", "Days"], rows: [["DIO", Math.round(cur.dio)], ["DSO", cur.dso], ["DPO", cur.dpo], ["Cash conversion cycle", Math.round(cur.ccc)], ["Cash buffer", cur.buffer]] }));
+tableToggle("cCurve", () => ({ head: ["Reading", "% of opening value on hand"], rows: cur.curve.map((v, i) => [i ? "Month " + i : "Opening", fmtPct(v)]) }));
+tableToggle("cSens", () => ({ head: ["T", "Items flagged", "Idle capital"], rows: cur.sens.map(x => [x.T.toFixed(2), x.items, fmtM(x.idle)]) }));
+tableToggle("cSustain", () => ({ head: ["Month", "CCC (days)", "Phase"], rows: cur.sustain.months.map((m, i) => [monthLabel(m), Math.round(cur.sustain.ccc[i]), i < 3 ? "Baseline" : i < 6 ? "Engagement" : "Sustain"]) }));
+$("fFirm").addEventListener("change", render);
+$("sT").addEventListener("input", render);
+onSchemeChange(render);
+render();
+}
+</script>
+</body>
+</html>

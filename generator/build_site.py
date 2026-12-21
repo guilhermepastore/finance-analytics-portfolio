@@ -13,6 +13,7 @@ PAGES = {
     "d1": "01-inventory-control-tower",
     "d2": "02-pnl-variance",
     "d3": "03-working-capital",
+    "d5": "05-inventory-to-cash",
 }
 for key, folder in PAGES.items():
     html = (T / f"{key}.html").read_text()

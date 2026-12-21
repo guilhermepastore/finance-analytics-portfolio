@@ -1,0 +1,34 @@
+firm_id,rank,leg,action,cash,effort,owner,due_day
+HHG,1,Inventory,Stop replenishment on non-moving items,157000.0,1,Purchasing lead,30
+HHG,2,Payables,"Pay suppliers on the terms available, not early",146000.0,1,Bookkeeper,30
+HHG,3,Inventory,Clearance channel for non-moving items (recovery at ~55% of cost),120900.0,2,Store / e-commerce manager,60
+HHG,4,Inventory,Return-to-vendor where supplier terms allow,56500.0,2,Owner + purchasing,90
+POT,1,Inventory,Stop replenishment on non-moving items,72500.0,1,Purchasing lead,30
+POT,2,Payables,"Pay suppliers on the terms available, not early",48500.0,1,Bookkeeper,30
+POT,3,Inventory,Clearance channel for non-moving items (recovery at ~55% of cost),55800.0,2,Store / e-commerce manager,60
+POT,4,Inventory,Return-to-vendor where supplier terms allow,26100.0,2,Owner + purchasing,90
+LSC,1,Payables,"Pay suppliers on the terms available, not early",327400.0,1,Bookkeeper,30
+LSC,2,Receivables,Bill on the contractual terms actually signed and enforce them,334500.0,2,Owner + sales,60
+LSC,3,Inventory,Stop replenishment on non-moving items,81400.0,1,Purchasing lead,30
+LSC,4,Receivables,Deposits or milestone billing on new large orders,152100.0,3,Owner,90
+LSC,5,Receivables,"Collect invoices more than 60 days past due, with a weekly call list",95400.0,2,Office manager,30
+LSC,6,Inventory,Clearance channel for non-moving items (recovery at ~55% of cost),62700.0,2,Store / e-commerce manager,60
+LSC,7,Inventory,Return-to-vendor where supplier terms allow,29300.0,2,Owner + purchasing,90
+CPP,1,Payables,"Pay suppliers on the terms available, not early",362400.0,1,Bookkeeper,30
+CPP,2,Receivables,Bill on the contractual terms actually signed and enforce them,268400.0,2,Owner + sales,60
+CPP,3,Inventory,Stop replenishment on non-moving items,101100.0,1,Purchasing lead,30
+CPP,4,Receivables,"Collect invoices more than 60 days past due, with a weekly call list",129200.0,2,Office manager,30
+CPP,5,Inventory,Clearance channel for non-moving items (recovery at ~55% of cost),77800.0,2,Store / e-commerce manager,60
+CPP,6,Receivables,Deposits or milestone billing on new large orders,116700.0,3,Owner,90
+CPP,7,Inventory,Return-to-vendor where supplier terms allow,36400.0,2,Owner + purchasing,90
+BPK,1,Payables,"Pay suppliers on the terms available, not early",165000.0,1,Bookkeeper,30
+BPK,2,Receivables,Bill on the contractual terms actually signed and enforce them,280300.0,2,Owner + sales,60
+BPK,3,Inventory,Stop replenishment on non-moving items,63600.0,1,Purchasing lead,30
+BPK,4,Receivables,"Collect invoices more than 60 days past due, with a weekly call list",94500.0,2,Office manager,30
+BPK,5,Receivables,Deposits or milestone billing on new large orders,90400.0,3,Owner,90
+BPK,6,Inventory,Clearance channel for non-moving items (recovery at ~55% of cost),49000.0,2,Store / e-commerce manager,60
+BPK,7,Inventory,Return-to-vendor where supplier terms allow,22900.0,2,Owner + purchasing,90
+NFS,1,Receivables,Bill on the contractual terms actually signed and enforce them,191700.0,2,Owner + sales,60
+NFS,2,Payables,"Pay suppliers on the terms available, not early",56600.0,1,Bookkeeper,30
+NFS,3,Receivables,"Collect invoices more than 60 days past due, with a weekly call list",39400.0,2,Office manager,30
+NFS,4,Receivables,Deposits or milestone billing on new large orders,43600.0,3,Owner,90

@@ -1,6 +1,6 @@
 # 01 · Inventory Control Tower
 
-**[Open the live dashboard](https://guilhermeldsouza-gb.github.io/finance-analytics-portfolio/01-inventory-control-tower/)**
+**[Open the live dashboard](https://guilhermepastore.github.io/finance-analytics-portfolio/01-inventory-control-tower/)**
 
 ![Inventory Control Tower](../assets/inventory.png)
 
