@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guilherme Pastore · Finance &amp; Analytics Portfolio</title>
+<meta name="claude:search" content="Portfolio landing page for a finance and analytics professional, with three cards linking to interactive dashboards on inventory, profit and loss variance and working capital, plus a card linking to a live financial SaaS demo. Light page with preview images and short project descriptions; a data analyst or FP&amp;A portfolio site.">
+<meta name="description" content="Finance and BI portfolio by Guilherme Pastore: Inventory Control Tower, P&L variance analysis and working capital dashboards for a 13-country LatAm business (synthetic data).">
+<style>
+:root{color-scheme:light;--page:#f6f7f9;--surface:#fff;--ink:#191919;--ink2:#666;--border:rgba(11,11,11,.10);--accent:#1b64be}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--border:rgba(255,255,255,.10);--accent:#6aabf1}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 24px 64px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:40px;line-height:1.1;margin:8px 0 10px;letter-spacing:-.02em}
+.lead{font-size:18px;color:var(--ink2);max-width:760px;margin:0 0 20px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px}
+.btn{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.card img{width:100%;display:block;border-bottom:1px solid var(--border);aspect-ratio:63/40;object-fit:cover;object-position:top}
+.card .body{padding:16px 18px 18px}
+.card .num{font-size:12px;color:var(--ink2);font-weight:600}
+.card h2{font-size:19px;margin:2px 0 6px}
+.card p{margin:0 0 10px;color:var(--ink2);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--ink2)}
+.section{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.box h3{margin:0 0 8px;font-size:15px}
+.box p,.box li{font-size:14px;color:var(--ink2)}
+.box ul{margin:0;padding-left:18px}
+.product{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.product:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.pv{background:#07090D;color:#e8ecf2;padding:22px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.pv .t{font-size:12px;color:#8b95a5;font-weight:600}
+.pv .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pv .k{background:#121722;border:1px solid #1f2633;border-radius:10px;padding:10px 12px}
+.pv .k b{display:block;font-size:18px;margin-top:2px}
+.pv .k span{font-size:11px;color:#8b95a5}
+.pv .k i{font-style:normal;font-size:11px;color:#53c556}
+.pv .score{display:flex;align-items:baseline;gap:8px}.pv .score b{font-size:30px}.pv .score span{color:#53c556;font-size:12px;font-weight:600}
+.product .body{padding:22px 24px}
+.product h2{font-size:21px;margin:2px 0 8px}
+.product p{color:var(--ink2);font-size:14.5px;margin:0 0 12px}
+.product .go{font-weight:600;color:var(--accent);font-size:14px}
+@media (max-width:760px){.product{grid-template-columns:1fr}}
+footer{margin-top:40px;font-size:12.5px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Finance &amp; Analytics Portfolio</div>
+  <h1>Guilherme Pastore</h1>
+  <p class="lead">Finance Manager with about 10 years in FP&amp;A and supply chain finance at multinationals (Kenvue, Johnson &amp; Johnson, Nestlé, Samsung SDS). I build the analytics that senior leaders use to decide: inventory control towers, P&amp;L variance bridges and working-capital programs across 10+ LatAm countries.</p>
+  <div class="links">
+    <a class="btn primary" href="https://github.com/guilhermeldsouza-gb/finance-analytics-portfolio">Code &amp; data on GitHub</a>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="01-inventory-control-tower/">
+      <img src="assets/inventory_thumb.png" alt="Inventory Control Tower dashboard preview">
+      <div class="body"><div class="num">01</div><h2>Inventory Control Tower</h2>
+        <p>SLOB, DIO, aging and forward coverage for 13 countries, with a SKU action list. Shows a SLOB program taking SLOB from 14% to 5% of inventory.</p>
+        <div class="tags"><span>SLOB</span><span>DIO</span><span>Aging</span><span>Reserves</span></div></div>
+    </a>
+    <a class="card" href="02-pnl-variance/">
+      <img src="assets/pnl_thumb.png" alt="P&L variance dashboard preview">
+      <div class="body"><div class="num">02</div><h2>P&amp;L Variance Analysis</h2>
+        <p>FY2026 actual vs budget with an EBIT bridge (volume, mix, price, FX, cost, opex) and a drill by country and product line.</p>
+        <div class="tags"><span>PVM</span><span>FX</span><span>Budget</span><span>EBIT bridge</span></div></div>
+    </a>
+    <a class="card" href="03-working-capital/">
+      <img src="assets/wc_thumb.png" alt="Working capital dashboard preview">
+      <div class="body"><div class="num">03</div><h2>Working Capital &amp; CCC</h2>
+        <p>DSO, DIO, DPO and cash conversion cycle by country, AR aging, and a simulator that converts days into cash.</p>
+        <div class="tags"><span>CCC</span><span>DSO</span><span>DPO</span><span>Cash</span></div></div>
+    </a>
+  </div>
+
+  <a class="product" href="https://groubee.app.br/demo">
+    <div class="pv" aria-hidden="true">
+      <div class="t">GROUBEE PULSE · EXECUTIVE VIEW (sample data)</div>
+      <div class="score"><b>9.6</b><span>/ 10 · financial health score</span></div>
+      <div class="row">
+        <div class="k"><span>Revenue</span><b>R$ 969.9K</b><i>▲ +7.1% vs prior month</i></div>
+        <div class="k"><span>EBITDA</span><b>R$ 238.9K</b><i>▲ +15.0% vs prior month</i></div>
+        <div class="k"><span>Net margin</span><b>23.7%</b><i>▲ +1.7 pp</i></div>
+        <div class="k"><span>Cash for the period</span><b>R$ 180.8K</b><i>▲ +21.4%</i></div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="num" style="font-size:12px;color:var(--ink2);font-weight:600">04 · Live product</div>
+      <h2>GrouBee Pulse: financial intelligence SaaS</h2>
+      <p>The product I designed for small and mid-sized businesses at GrouBee, my financial BPO and consulting firm. It connects to the client's ERP and turns raw entries into a management P&amp;L (accrual basis), a cash view, delinquency, a unit ranking for multi-store networks, a financial health score and an AI assistant ("Bee") that explains the numbers.</p>
+      <p>The public demo runs on sample data, with the interface in Portuguese. It is a 30-minute session and needs no sign-up.</p>
+      <div class="tags" style="margin-bottom:12px"><span>SaaS</span><span>Management P&amp;L</span><span>Cash flow</span><span>Health score</span><span>AI assistant</span></div>
+      <span class="go">Open the live demo →</span>
+    </div>
+  </a>
+
+  <div class="section">
+    <div class="box"><h3>One company, three lenses</h3><p>All three dashboards use the same fictional company, Aurora Consumer Health LatAm. Inventory, COGS and revenue are built bottom-up from about 1,100 SKUs, so the numbers reconcile: the DIO in the Control Tower is the same DIO in the working-capital view.</p></div>
+    <div class="box"><h3>How it is built</h3><ul><li>Python (pandas, NumPy): seeded data model</li><li>Web dashboards: HTML + Chart.js, no backend</li><li>Power BI: star schema, CSVs and the DAX measures in each project folder</li></ul></div>
+    <div class="box"><h3>About the data</h3><p>All data is synthetic and generated by code in this repository. None of it comes from any employer or client. The business logic (KPI definitions, reserve policy, PVM method) reflects how I run these analyses in practice.</p></div>
+  </div>
+  <footer>© Guilherme Pastore · Portuguese, English and Spanish</footer>
+</div>
+</body>
+</html>
