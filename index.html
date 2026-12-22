@@ -48,6 +48,12 @@ h1{font-size:40px;line-height:1.1;margin:8px 0 10px;letter-spacing:-.02em}
 .pv .k span{font-size:11px;color:#8b95a5}
 .pv .k i{font-style:normal;font-size:11px;color:#53c556}
 .pv .score{display:flex;align-items:baseline;gap:8px}.pv .score b{font-size:30px}.pv .score span{color:#53c556;font-size:12px;font-weight:600}
+.pvb{background:#0e3d7e;color:#fff}
+.pvb .t{color:#bcd6f7}
+.pvb .k{background:#1757ac;border-color:#2f6fc4}
+.pvb .k span{color:#cfe2fb}
+.pvb .k i{color:#ffffff;opacity:.85}
+.pvb .score span{color:#ffffff;opacity:.9}
 .product .body{padding:22px 24px}
 .product h2{font-size:21px;margin:2px 0 8px}
 .product p{color:var(--ink2);font-size:14.5px;margin:0 0 12px}
@@ -105,7 +111,16 @@ footer{margin-top:40px;font-size:12.5px;color:var(--ink2)}
   </a>
 
   <a class="product" href="06-validate/" style="margin-bottom:0">
-    <img src="assets/validate_thumb.png" alt="Validate reconciliation report preview" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block">
+    <div class="pv pvb" aria-hidden="true">
+      <div class="t">VALIDATE · MONTHLY RECONCILIATION CYCLE (synthetic data)</div>
+      <div class="score"><b>−87%</b><span>hours per monthly cycle</span></div>
+      <div class="row">
+        <div class="k"><span>Hours per cycle</span><b>110 h → 14 h</b><i>manual → automated</i></div>
+        <div class="k"><span>Hours freed per year</span><b>1,152</b><i>12 monthly cycles</i></div>
+        <div class="k"><span>Shipments reconciled</span><b>2,400</b><i>in 0.11 seconds</i></div>
+        <div class="k"><span>Exceptions found</span><b>204</b><i>each with one root cause</i></div>
+      </div>
+    </div>
     <div class="body">
       <div class="num" style="font-size:12px;color:var(--ink2);font-weight:600">06 · Python + VBA</div>
       <h2>Validate: operational-to-financial reconciliation engine</h2>
