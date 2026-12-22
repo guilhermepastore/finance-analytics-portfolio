@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validate · Reconciliation engine | Guilherme Pastore</title>
+<meta name="claude:search" content="Visual report of a billing reconciliation engine that matches shipments, invoices and contract rates and assigns a root cause to every difference. Shows the hours a monthly cycle takes by hand versus automated, each stage of the run, exposure by root cause, customer and lane, a ranked worklist and a macro run log. Printable white report; also called a revenue assurance or freight audit dashboard.">
+<meta name="description" content="Validate: operational-to-financial reconciliation engine. Execution, hours saved and root-cause results on a synthetic 3PL billing month. By Guilherme Pastore.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>/*__CSS__*/
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.arrow{color:var(--text-secondary);font-weight:400;margin:0 6px}
+.cmp{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.cmp .bar{height:26px;border-radius:0 6px 6px 0}
+.cmp .v{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.src{font-size:11.5px;color:var(--text-secondary);margin-top:8px;border-top:1px solid var(--grid);padding-top:8px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;margin:6px 0 4px}
+.pipe>div{position:relative;border:1px solid var(--border);border-radius:10px;padding:12px;margin-right:18px;background:var(--surface-1)}
+.pipe>div:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--text-secondary);font-size:16px}
+.pipe>div:last-child{margin-right:0;background:var(--text-primary);color:var(--surface-1)}
+.pipe>div:last-child .ps{color:var(--surface-1);opacity:.8}
+.pipe b{display:block;font-size:11.5px;letter-spacing:.02em}
+.pipe .pv{font-size:22px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.pipe .ps{font-size:12px;color:var(--text-secondary)}
+@media (max-width:900px){.pipe{grid-template-columns:1fr}.pipe>div{margin:0 0 18px}.pipe>div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-19px;transform:none}}
+.cause{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.logbox{white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#0d1117;color:#e6edf3;border-radius:10px;padding:12px 14px;max-height:340px;overflow:auto}
+.logbox .ok{color:#56d364}.logbox .sk{color:#e3b341}.logbox .dim{color:#8b949e}
+.rules li{margin:6px 0;font-size:13px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}
+.sl input{width:100%}
+.screen-only{}
+@media print{
+  html,body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{padding:0;max-width:none}
+  .filters,.screen-only,.tbtn{display:none!important}
+  .card,.kpi,.insights,.hero>div,.pipe>div{break-inside:avoid}
+  .hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+  .pipe{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .pipe>div{margin:0 18px 0 0!important}.pipe>div:last-child{margin-right:0!important}
+  .pipe>div:not(:last-child)::after{content:"→"!important;right:-17px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}
+  .span-8{grid-column:span 8!important}.span-7{grid-column:span 7!important}.span-6{grid-column:span 6!important}.span-5{grid-column:span 5!important}.span-4{grid-column:span 4!important}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .logbox{max-height:none;background:#fff;color:#111;border:1px solid #ccc}
+  .logbox .ok{color:#0b6b1f}.logbox .sk{color:#8a5a00}.logbox .dim{color:#666}
+  .logbox .more{display:none}.logbox .ponly{display:block!important}
+  .scroll{max-height:none;overflow:visible}
+  .pagebreak{break-before:page}
+  @page{size:A4 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Validate: operational-to-financial reconciliation <span class="badge">Synthetic 3PL billing month</span></h1>
+      <div class="sub">Reconciles what physically moved (shipments) with what was billed (invoices) through the contract, and states <b>why</b> every difference exists.</div>
+    </div>
+    <div class="by">Guilherme Pastore · Finance &amp; Analytics<br><a href="../">← Portfolio home</a> · <a href="https://github.com/guilhermepastore/validate-reconciliation-engine">Code on GitHub</a> · <a href="Validate-Reconciliation-Report.pdf">PDF</a></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <!-- EFFICIENCY -->
+  <div class="hero">
+    <div class="card">
+      <div class="ch"><h2>Hours per monthly cycle: manual vs automated</h2></div>
+      <p class="cs">Time model for this month's workload (<span id="wl"></span>). Assumptions are listed step by step below and can be adjusted on screen.</p>
+      <div class="cmp"><span><b>Manual</b></span><div class="bar" id="barM" style="background:var(--q0)"></div><span class="v" id="vM"></span></div>
+      <div class="cmp"><span><b>Automated</b></span><div class="bar" id="barA" style="background:var(--s1)"></div><span class="v" id="vA"></span></div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:10px">
+        <div><div class="big" id="bigCut"></div><div class="cs" style="margin:0">less time per cycle</div></div>
+        <div><div class="big" id="bigYear"></div><div class="cs" style="margin:0">hours freed per year (12 cycles)</div></div>
+        <div><div class="big" id="bigDays"></div><div class="cs" style="margin:0">working days (8 h)</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Where the method comes from</h2></div>
+      <p class="cs">Earlier application of the same approach, in a 3PL billing environment</p>
+      <div style="font-size:13.5px;margin:6px 0 10px">A financial process involving a large volume of billing documents, at <b>Samsung SDS</b> during its expansion into third-party logistics services.</div>
+      <div class="cmp"><span>Manual</span><div class="bar" style="background:var(--q0);width:100%"></div><span class="v">~1 month</span></div>
+      <div class="cmp"><span>With macro</span><div class="bar" style="background:var(--s2);width:4.5%"></div><span class="v">~1 day</span></div>
+      <div class="src">Source: signed recommendation letter from the author's former direct supervisor at Samsung SDS. The engine on this page is a clean-room rebuild of that method on synthetic data; it is not a copy of any employer's system or data.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="ch"><h2>Time model, step by step</h2></div>
+    <p class="cs">Hours = volume × minutes per unit. Manual minutes are typical for spreadsheet tie-outs; automated time is the macro run plus human review of the classified worklist.</p>
+    <div class="scroll"><table class="dt" id="tTime"></table></div>
+    <details class="screen-only" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--accent)">Adjust the assumptions</summary><div id="sliders" style="margin-top:8px"></div></details>
+  </div>
+
+  <!-- EXECUTION -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="ch"><h2>How the run executes</h2></div>
+    <p class="cs">One pass, five stages. Every shipment is priced against its own contract and gets exactly one root cause.</p>
+    <div class="pipe" id="pipe"></div>
+  </div>
+
+  <div class="insights" style="margin:0 0 16px"><h2>What the run shows</h2><ul id="insights"></ul></div>
+  <div class="grid">
+    <div class="card span-7" id="cCause">
+      <div class="ch"><h2>Exposure by root cause</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Under-billing (revenue still collectible) and over-billing (credit notes) are shown separately, never netted</p>
+      <div class="cbox"><canvas id="chCause"></canvas></div><div class="tview"></div>
+    </div>
+    <div class="card span-5">
+      <div class="ch"><h2>Fix at the source, not downstream</h2></div>
+      <p class="cs">Each cause has a different fix. A credit note repeats every month; a source fix ends it.</p>
+      <table class="dt" id="tFix"></table>
+    </div>
+    <div class="card span-6" id="cCust">
+      <div class="ch"><h2>Exposure by customer</h2><button class="tbtn">Show table</button></div>
+      <p class="cs">Absolute exposure as % of contracted revenue, for the account manager</p>
+      <div class="cbox"><canvas id="chCust"></canvas></div><div class="tview"></div>
+    </div>
+    <div class="card span-6">
+      <div class="ch"><h2>Exposure by lane</h2></div>
+      <p class="cs">Top lanes and their dominant cause, for the operations lead</p>
+      <table class="dt" id="tLane"></table>
+    </div>
+    <div class="card span-12">
+      <div class="ch"><h2>Exceptions worklist: top 12 by exposure</h2></div>
+      <p class="cs">What the analyst receives instead of 2,400 rows: ranked, priced and already classified</p>
+      <div class="scroll"><table class="dt" id="tWork"></table></div>
+    </div>
+    <div class="card span-7">
+      <div class="ch"><h2>Step before reconciliation: consolidating the billing files (VBA)</h2></div>
+      <p class="cs" id="sLog"></p>
+      <div class="logbox" id="log"></div>
+    </div>
+    <div class="card span-5">
+      <div class="ch"><h2>Design rules of the macro</h2></div>
+      <ul class="rules">
+        <li><b>Read-only sources.</b> Files are opened read-only and closed without saving, so a crash cannot corrupt the originals.</li>
+        <li><b>Every file is logged with its row count.</b> A silent skip is worse than a loud failure, because the total still looks plausible.</li>
+        <li><b>Every row is stamped with its source file</b>, so a figure that looks wrong weeks later can be traced back.</li>
+      </ul>
+      <div class="ch" style="margin-top:12px"><h2>Detection check</h2></div>
+      <p class="cs">Scored against the faults injected into the synthetic data. Real data is messier; the rules are ordered and auditable, and unexplained differences have their own bucket.</p>
+      <table class="dt" id="tAcc"></table>
+    </div>
+  </div>
+
+  <footer class="foot">All shipments, invoices, customers and amounts are synthetic, generated from a fixed seed by <code>src/generate_data.py</code> in the public repository; currency R$. Time model figures are estimates from the stated assumptions, not measurements. Built by Guilherme Pastore, December 2026.</footer>
+</div>
+<script>/*__JS__*/</script>
+<script>
+{
+const D = /*__DATA__*/;
+const $ = id => document.getElementById(id);
+const R = v => "R$ " + fmtM(v).replace("$", "");
+const nf = v => v.toLocaleString("en-US");
+const hrs = v => (v < 10 ? v.toFixed(1) : Math.round(v)) + " h";
+
+// time model: [label, volume, unit, manual min/unit, automated min/unit, automated note]
+const STEPS = [
+  ["Consolidate billing workbooks", D.n_files, "files", 15, 0.35, "macro run + log check"],
+  ["Tie invoices to shipments", D.n_inv, "invoices", 0.33, 0, "matched by shipment ID"],
+  ["Re-price shipments against contract", D.n_ship, "shipments", 0.25, 0, "priced by the engine"],
+  ["Investigate differences (root cause)", D.n_find, "exceptions", 20, 4, "review the assigned cause"],
+  ["Build summaries for 3 audiences", 1, "cycle", 360, 30, "generated; reviewed"]
+];
+const M = STEPS.map(s => s[3]), A = STEPS.map(s => s[4]);
+
+$("kpis").innerHTML = [
+  ["Shipments reconciled", nf(D.n_ship), "in " + D.secs + " seconds, against " + D.n_rates + " contract rates"],
+  ["Exceptions found", nf(D.n_find), fmtPct(D.n_find / D.n_ship) + " of volume, each with one root cause"],
+  ["Under-billed (collectible)", R(D.under), "revenue that can still be invoiced"],
+  ["Over-billed (credit notes)", R(D.over), "to be credited, with the cause fixed"],
+].map(k => `<div class="kpi"><div class="lbl">${k[0]}</div><div class="val">${k[1]}</div><div class="dlt">${k[2]}</div></div>`).join("");
+$("wl").textContent = `${D.n_files} billing files, ${nf(D.n_inv)} invoices, ${nf(D.n_ship)} shipments, ${D.n_find} exceptions`;
+
+function renderTime() {
+  const rows = STEPS.map((s, i) => { const m = s[1] * M[i] / 60, a = s[1] * A[i] / 60; return { s, m, a }; });
+  const tm = rows.reduce((t, r) => t + r.m, 0), ta = rows.reduce((t, r) => t + r.a, 0);
+  $("barM").style.width = "100%"; $("barA").style.width = Math.max(ta / tm * 100, 1.5) + "%";
+  $("vM").textContent = hrs(tm); $("vA").textContent = hrs(ta);
+  $("bigCut").textContent = "−" + Math.round((1 - ta / tm) * 100) + "%";
+  $("bigYear").textContent = nf(Math.round((tm - ta) * 12));
+  $("bigDays").innerHTML = (tm / 8).toFixed(1) + '<span class="arrow">→</span>' + (ta / 8).toFixed(1);
+  $("tTime").innerHTML = "<thead><tr><th>Step</th><th>Volume</th><th>Manual (min/unit)</th><th>Manual hours</th><th style='text-align:left'>Automated</th><th>Automated hours</th></tr></thead><tbody>" +
+    rows.map((r, i) => `<tr><td>${r.s[0]}</td><td>${nf(r.s[1])} ${r.s[2]}</td><td>${M[i]}</td><td>${hrs(r.m)}</td><td style="text-align:left">${r.s[5]}${A[i] ? " (" + A[i] + " min/unit)" : ""}</td><td>${hrs(r.a)}</td></tr>`).join("") +
+    `<tr class="sum"><td>Total per monthly cycle</td><td></td><td></td><td>${hrs(tm)}</td><td></td><td>${hrs(ta)}</td></tr></tbody>`;
+  return { tm, ta };
+}
+$("sliders").innerHTML = STEPS.map((s, i) => `<div class="sl"><span>${s[0]}: manual min/unit</span><input type="range" min="${s[3] / 4}" max="${s[3] * 2}" step="${s[3] / 20}" value="${s[3]}" data-i="${i}" data-k="M"><b id="sv${i}">${s[3]}</b></div>`).join("");
+document.querySelectorAll("#sliders input").forEach(el => el.oninput = () => { const i = +el.dataset.i; M[i] = +(+el.value).toFixed(2); $("sv" + i).textContent = M[i]; renderTime(); });
+const T = renderTime();
+
+// pipeline
+$("pipe").innerHTML = [
+  ["1 · Consolidate", D.n_files + " files", nf(D.rows_loaded) + " invoice rows loaded by the macro"],
+  ["2 · Price", nf(D.n_ship), "shipments priced against " + D.n_rates + " contract rates"],
+  ["3 · Compare", nf(D.n_ship - D.n_find) + " tie", "within materiality; " + D.n_find + " do not"],
+  ["4 · Classify", "5 causes", "first matching rule wins, in a fixed order"],
+  ["5 · Report", "3 cuts + worklist", "by cause, customer and lane"]
+].map(p => `<div><b>${p[0]}</b><div class="pv">${p[1]}</div><div class="ps">${p[2]}</div></div>`).join("");
+
+// causes chart
+const C = D.causes;
+draw("chCause", { type: "bar", data: { labels: C.map(c => c.cause.replace(/_/g, " ").toLowerCase().replace(/^./, x => x.toUpperCase())), datasets: [
+    { label: "Under-billed", data: C.map(c => -c.under), backgroundColor: css("--s2"), borderRadius: 4, borderSkipped: false, barPercentage: 0.7 },
+    { label: "Over-billed", data: C.map(c => c.over), backgroundColor: css("--s1"), borderRadius: 4, borderSkipped: false, barPercentage: 0.7 }] },
+  options: baseOptions({ indexAxis: "y", interaction: { mode: "nearest", axis: "y", intersect: false },
+    plugins: { legend: { position: "top", align: "start", labels: { boxWidth: 10, boxHeight: 10 } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${R(Math.abs(c.raw))} · ${C[c.dataIndex].n} shipments` } } },
+    scales: { x: { stacked: true, grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => R(Math.abs(v)) } }, y: { stacked: true, grid: { display: false } } } }) });
+tableToggle("cCause", () => ({ head: ["Root cause", "Shipments", "Under-billed", "Over-billed"], rows: C.map(c => [c.cause, c.n, R(c.under), R(c.over)]) }));
+$("tFix").innerHTML = "<thead><tr><th>Root cause</th><th style='text-align:left'>Fix at the source</th></tr></thead><tbody>" +
+  C.map(c => `<tr><td class="cause">${c.cause}</td><td style="text-align:left;white-space:normal">${c.fix}</td></tr>`).join("") + "</tbody>";
+
+// customers
+const CU = D.customers.slice().sort((a, b) => b.pct - a.pct);
+draw("chCust", { type: "bar", data: { labels: CU.map(c => c.name), datasets: [{ label: "Exposure % of revenue", data: CU.map(c => c.pct), backgroundColor: css("--s1"), borderRadius: 4, borderSkipped: "start", barPercentage: 0.7 }] },
+  options: baseOptions({ indexAxis: "y", interaction: { mode: "nearest", axis: "y", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmtPct(c.raw)} · ${R(CU[c.dataIndex].exp)} · ${CU[c.dataIndex].find} findings` } } },
+    scales: { x: { grid: { color: css("--grid") }, border: { display: false }, ticks: { callback: v => fmtPct(v, 0) } }, y: { grid: { display: false } } } }),
+  plugins: [{ id: "lb", afterDatasetsDraw(ch) { const { ctx } = ch, m = ch.getDatasetMeta(0); ctx.save(); ctx.font = "600 11px system-ui"; ctx.fillStyle = css("--text-primary"); ctx.textBaseline = "middle";
+    m.data.forEach((b, i) => ctx.fillText(fmtPct(CU[i].pct), b.x + 6, b.y)); ctx.restore(); } }] });
+tableToggle("cCust", () => ({ head: ["Customer", "Shipments", "Findings", "Exposure", "% revenue"], rows: CU.map(c => [c.name, c.ship, c.find, R(c.exp), fmtPct(c.pct)]) }));
+
+$("tLane").innerHTML = "<thead><tr><th>Lane</th><th>Findings</th><th>Exposure</th><th style='text-align:left'>Dominant cause</th></tr></thead><tbody>" +
+  D.lanes.map(l => `<tr><td>${l.lane}</td><td>${l.find}</td><td>${R(l.exp)}</td><td class="cause" style="text-align:left">${l.cause}</td></tr>`).join("") + "</tbody>";
+
+const why = w => w.cause === "MASTER_DATA_ERROR" ? `billed ${nf(w.bkg)} kg vs ${nf(w.kg)} kg shipped` : w.cause === "DUPLICATE_BILLING" ? `${w.inv} invoices for one shipment` : w.cause === "UNBILLED_EVENT" ? "shipment moved, no invoice" : w.cause === "SURCHARGE_OMITTED" ? "fuel surcharge missing" : "another contract's rate applied";
+$("tWork").innerHTML = "<thead><tr><th>Shipment</th><th style='text-align:left'>Customer</th><th style='text-align:left'>Lane</th><th>Contract</th><th>Billed</th><th>Variance</th><th style='text-align:left'>Root cause</th><th style='text-align:left'>Evidence</th></tr></thead><tbody>" +
+  D.worklist.map(w => `<tr><td>${w.id}</td><td style="text-align:left">${w.cust}</td><td style="text-align:left">${w.lane}</td><td>${R(w.exp)}</td><td>${R(w.billed)}</td><td><b>${w.var > 0 ? "+" : ""}${R(w.var)}</b> <span style="color:var(--text-secondary);font-size:11px">${w.var < 0 ? "under" : "over"}</span></td><td class="cause" style="text-align:left">${w.cause}</td><td style="text-align:left">${why(w)}</td></tr>`).join("") + "</tbody>";
+
+// VBA log
+$("sLog").textContent = `ConsolidateBillingDocs: ${D.n_files} workbooks read, ${D.files_ok} loaded, ${D.n_files - D.files_ok} skipped and flagged, ${nf(D.rows_loaded)} rows stamped with their source file`;
+$("log").innerHTML = `<div class="dim">${"File".padEnd(42)}${"Rows".padStart(4)}  Status</div>` + D.log.map((l, i) => {
+  const nm = l[0].length > 40 ? l[0].slice(0, 39) + "…" : l[0];
+  return `<div class="${i >= 14 && l[2] === "OK" ? "more" : ""}">${nm.padEnd(42)}${String(l[1]).padStart(4)}  <span class="${l[2] === "OK" ? "ok" : "sk"}">${l[2]}</span></div>`; }).join("") +
+  `<div class="dim ponly" style="display:none">… ${D.log.slice(14).filter(l => l[2] === "OK").length} more files loaded OK (full log on screen)</div>` + `<div class="dim" style="margin-top:8px">RUN SUMMARY · files read ${D.files_ok} · skipped ${D.n_files - D.files_ok} · rows loaded ${nf(D.rows_loaded)}</div>`;
+
+$("tAcc").innerHTML = "<thead><tr><th>Injected fault</th><th>Count</th><th>Identified</th></tr></thead><tbody>" +
+  D.accuracy.map(a => `<tr><td class="cause">${a.f}</td><td>${nf(a.n)}</td><td>${nf(a.hit)}</td></tr>`).join("") + "</tbody>";
+
+const top = C.slice().sort((a, b) => (b.under + b.over) - (a.under + a.over))[0];
+$("insights").innerHTML = [
+  `The automated cycle takes about <b>${hrs(T.ta)}</b> instead of <b>${hrs(T.tm)}</b>: the analyst stops tying out rows and starts reviewing ${D.n_find} classified exceptions. Over 12 cycles that frees about <b>${nf(Math.round((T.tm - T.ta) * 12))} hours</b>.`,
+  `Of ${nf(D.n_ship)} shipments, ${D.n_find} do not tie. They hold <b>${R(D.under)}</b> of under-billing that can still be invoiced and <b>${R(D.over)}</b> of over-billing to credit. Netting them would show a single, misleading number.`,
+  `The largest exposure comes from <b>${top.cause.replace(/_/g, " ").toLowerCase()}</b> (${top.n} shipments): weight captured in the wrong unit at origin. One fix at the terminal removes it; credit notes would repeat it every month.`,
+  `The macro flagged one workbook with no detail rows instead of skipping it silently, so the total can be trusted.`
+].map(x => `<li>${x}</li>`).join("");
+onSchemeChange(() => location.reload());
+}
+</script>
+</body>
+</html>
